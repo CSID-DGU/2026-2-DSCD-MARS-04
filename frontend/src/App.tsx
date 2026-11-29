@@ -4,7 +4,7 @@ import { SourceContext } from './components/card/SourceContext'
 import { sourceLabel } from './components/card/util'
 import Loading from './components/common/Loading'
 import { signIn, supabase } from './lib/supabase'
-import { STEP_NAMES, useWorkflow, type Step } from './hooks/useWorkflow'
+import { STEP_NAMES, useWorkflow, type BusyKind, type Step } from './hooks/useWorkflow'
 import CheckView from './views/CheckView'
 import DownloadView from './views/DownloadView'
 import EditView from './views/EditView'
@@ -68,6 +68,11 @@ export default function App() {
     return () => document.removeEventListener('keydown', h)
   }, [wf])
 
+  // 대기 화면 뒤 틀에 그릴 개수. 분석은 그룹 수를 모르니 평균(약 5개)에 맞추고,
+  // 생성은 고른 묶음 수에 표지·마무리 카드 2장을 더하고, 검사는 카드 수를 쓴다.
+  const skeletonCount = (kind: BusyKind) =>
+    Math.min(10, kind === 'analysis' ? 5 : kind === 'generation' ? wf.selected.size + 2 : wf.cards.length || 5)
+
   const views = [InputView, GroupsView, EditView, CheckView, PreviewView, DownloadView]
   const View = views[wf.step]
   const canShow = wf.step === 0 || (wf.document && (wf.step === 1 || wf.cards.length))
@@ -123,7 +128,7 @@ export default function App() {
         {!wf.ready ? (
           <p className="muted">{wf.error ?? '준비 중…'}</p>
         ) : wf.busy ? (
-          <Loading key={wf.busy.kind} kind={wf.busy.kind} />
+          <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} />
         ) : canShow ? (
           <View wf={wf} />
         ) : (
