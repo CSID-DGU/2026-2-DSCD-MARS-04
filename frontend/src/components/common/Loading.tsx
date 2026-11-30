@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { BusyKind } from '../../hooks/useWorkflow'
+import LoadingSkeleton from './LoadingSkeleton'
 
 /**
  * 작업 대기 화면. 서버 진행 상황과 상관없이 시간 기준으로 일정하게 진행한다.
  * expected 는 11-05 실측(분석 30초, 생성 18초, 검사 24초)에 여유를 둔 값.
  * expected 까지 90%로 일정하게 가고, 넘으면 99%를 향해 점점 느리게 계속 간다(끝까지 멈추지 않음).
+ * 진행 표시는 팝업으로 띄우고, 뒤에는 결과가 나올 자리를 흐린 틀(LoadingSkeleton)로 깐다.
+ * count 는 틀에 그릴 개수(그룹·카드 수)다.
  */
 const LOAD: Record<BusyKind, { title: string; steps: string[]; expected: number }> = {
   analysis: { title: '원문을 불러와 정보 묶음을 나누고 있어요.', steps: ['원문 불러오기', '문장 나누기', '정보 묶음 정리', '요약 확인'], expected: 35 },
@@ -19,9 +22,14 @@ function progressAt(elapsed: number, expected: number): number {
   return 0.9 + 0.09 * (1 - Math.exp(-(elapsed - expected) / expected))
 }
 
-export default function Loading({ kind }: { kind: BusyKind; stage?: string | null }) {
+export default function Loading({ kind, count }: { kind: BusyKind; count: number; stage?: string | null }) {
   const { title, steps, expected } = LOAD[kind]
   const [elapsed, setElapsed] = useState(0)
+
+  // 아래쪽 버튼을 눌러 시작하면 스크롤이 내려가 있어 틀의 중간부터 보인다. 맨 위로 올린다
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
 
   useEffect(() => {
     const started = performance.now()
@@ -35,27 +43,26 @@ export default function Loading({ kind }: { kind: BusyKind; stage?: string | nul
   const sec = Math.floor(elapsed)
 
   return (
-    <div className="busy" role="status" aria-live="polite" aria-busy="true">
-      <div className="orbit" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+    <div className="busy-wrap">
+      <LoadingSkeleton kind={kind} count={count} />
+      <div className="busy-backdrop" aria-hidden="true" />
+      <div className="busy busy-panel" role="status" aria-live="polite" aria-busy="true">
+        <h2 className="load-title">{title}</h2>
+        <div className="load-steps">
+          {steps.map((s, i) => (
+            <span key={s} className={i < k ? 'load-complete' : i === k ? 'now' : ''}>
+              {s}
+            </span>
+          ))}
+        </div>
+        <div className="load-bar" aria-hidden="true">
+          <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
+        </div>
+        <p className="load-time">
+          {sec}초 지남 · 보통 {expected - 10}~{expected}초 걸려요
+          {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
+        </p>
       </div>
-      <h2 className="load-title">{title}</h2>
-      <div className="load-steps">
-        {steps.map((s, i) => (
-          <span key={s} className={i < k ? 'load-complete' : i === k ? 'now' : ''}>
-            {s}
-          </span>
-        ))}
-      </div>
-      <div className="load-bar" aria-hidden="true">
-        <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
-      </div>
-      <p className="load-time">
-        {sec}초 지남 · 보통 {expected - 10}~{expected}초 걸려요
-        {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
-      </p>
     </div>
   )
 }

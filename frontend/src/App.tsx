@@ -4,7 +4,7 @@ import { SourceContext } from './components/card/SourceContext'
 import { sourceLabel } from './components/card/util'
 import Loading from './components/common/Loading'
 import { signIn, supabase } from './lib/supabase'
-import { STEP_NAMES, useWorkflow, type Step } from './hooks/useWorkflow'
+import { STEP_NAMES, useWorkflow, type BusyKind, type Step } from './hooks/useWorkflow'
 import CheckView from './views/CheckView'
 import DownloadView from './views/DownloadView'
 import EditView from './views/EditView'
@@ -68,6 +68,11 @@ export default function App() {
     return () => document.removeEventListener('keydown', h)
   }, [wf])
 
+  // 대기 화면 뒤 틀에 그릴 개수. 분석은 그룹 수를 모르니 평균(약 5개)에 맞추고,
+  // 생성은 고른 묶음 수에 표지·마무리 카드 2장을 더하고, 검사는 카드 수를 쓴다.
+  const skeletonCount = (kind: BusyKind) =>
+    Math.min(10, kind === 'analysis' ? 5 : kind === 'generation' ? wf.selected.size + 2 : wf.cards.length || 5)
+
   const views = [InputView, GroupsView, EditView, CheckView, PreviewView, DownloadView]
   const View = views[wf.step]
   const canShow = wf.step === 0 || (wf.document && (wf.step === 1 || wf.cards.length))
@@ -88,6 +93,15 @@ export default function App() {
           <img src="/logo.svg" alt="" />
           CardSync
         </a>
+        {onLanding ? (
+          <nav className="toplinks" aria-label="랜딩 바로가기">
+            <a href="#probs">문제</a>
+            <a href="#layers">과정</a>
+            <a href="#bench">비교</a>
+            <a href="#trust">출처</a>
+            <a href="#start">시작하기</a>
+          </nav>
+        ) : null}
         <div className="header-actions">
           {wf.mode === 'mock' ? <span className="small muted">샘플 데이터</span> : null}
           {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
@@ -98,6 +112,10 @@ export default function App() {
                 로그아웃
               </button>
             </>
+          ) : onLanding ? (
+            <button className="landing-start" onClick={start}>
+              시작하기
+            </button>
           ) : authOn ? (
             <button className="gsi-btn" onClick={() => void signIn()} aria-label="Sign in with Google">
               <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -123,7 +141,7 @@ export default function App() {
         {!wf.ready ? (
           <p className="muted">{wf.error ?? '준비 중…'}</p>
         ) : wf.busy ? (
-          <Loading key={wf.busy.kind} kind={wf.busy.kind} />
+          <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} />
         ) : canShow ? (
           <View wf={wf} />
         ) : (
