@@ -1,7 +1,7 @@
 /** FastAPI 백엔드(/api/v1) 클라이언트. 응답 형식은 {code, message, data}. */
 import { supabase } from '../lib/supabase'
 import type { Card, CardFields, Document, ExportRecord, Job } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
 
 interface Envelope<T> {
   code: number
@@ -66,6 +66,8 @@ export function createHttpApi(base: string): CardSyncApi {
     health: () => call('/health'),
     sources: async (): Promise<SourceOption[]> => [],
     sourceText: async () => null,
+    extractSource: (url: string) =>
+      call<ExtractedSource>('/sources/extract', { method: 'POST', body: JSON.stringify({ url }) }),
     createDocument: (body: DocumentIn) =>
       call<StartedJob>('/documents', { method: 'POST', body: JSON.stringify(body) }),
     getJob: (jobId) => call<Job>(`/jobs/${jobId}`),

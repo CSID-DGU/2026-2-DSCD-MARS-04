@@ -9,7 +9,32 @@ export default function InputView({ wf }: { wf: Workflow }) {
   const [sourceName, setSourceName] = useState(wf.document?.source.source_name ?? '')
   const [picked, setPicked] = useState<string | null>(null)
   const [err, setErr] = useState('')
+  const [title, setTitle] = useState<string | null>(null)
+  const [fetching, setFetching] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [fetchErr, setFetchErr] = useState('')
   const mock = wf.mode === 'mock'
+  // 본문이 비어 있고 주소가 있으면 버튼이 '본문 가져오기'가 된다 (정책브리핑만, 베타)
+  const willFetch = !mock && !text.trim() && !!url.trim()
+
+  const fetchText = async () => {
+    setErr('')
+    setFetchErr('')
+    setNotice('')
+    setFetching(true)
+    try {
+      const got = await wf.extractSource(url.trim())
+      setText(got.text)
+      setTitle(got.title || null)
+      setUrl(got.source_url)
+      if (!sourceName.trim()) setSourceName(got.source_name)
+      setNotice(`본문 ${got.char_count.toLocaleString()}자를 가져왔어요. 빠지거나 섞인 내용이 없는지 확인한 뒤 '불러오기'를 눌러 주세요.`)
+    } catch (e) {
+      setFetchErr(e instanceof Error ? e.message : '본문을 가져오지 못했어요. 본문을 직접 붙여 넣어 주세요.')
+    } finally {
+      setFetching(false)
+    }
+  }
 
   const pick = async (key: string) => {
     const s = wf.sources.find((x) => x.key === key)
@@ -32,9 +57,10 @@ export default function InputView({ wf }: { wf: Workflow }) {
       await wf.analyze(body ?? { text: t, source_url: u || null })
       return
     }
-    if (!t) return setErr('원문 본문을 붙여넣어 주세요. (URL 자동 수집은 아직 없어요)')
+    if (!t && u) return fetchText()
+    if (!t) return setErr('원문 본문을 붙여넣거나, 정책브리핑 기사 주소를 넣어 주세요.')
     const name = sourceName.trim() || sourceLabel({ source_url: u || null })
-    await wf.analyze({ text: t, source_url: u || null, source_name: name === '원문' ? null : name })
+    await wf.analyze({ text: t, title, source_url: u || null, source_name: name === '원문' ? null : name })
   }
 
   return (
@@ -44,11 +70,31 @@ export default function InputView({ wf }: { wf: Workflow }) {
         <div className="paper">
           <label htmlFor="url">원문 주소</label>
           <div className="row nowrap">
-            <input type="url" id="url" placeholder="https://www.korea.kr/news/..." value={url} onChange={(e) => setUrl(e.target.value)} />
-            <button className="primary" id="analyze" onClick={submit}>
-              불러오기
+            <input
+              type="url"
+              id="url"
+              placeholder="https://www.korea.kr/news/..."
+              value={url}
+              onChange={(e) => {
+                setUrl(e.target.value)
+                setFetchErr('')
+              }}
+            />
+            <button className="primary" id="analyze" onClick={submit} disabled={fetching}>
+              {fetching ? '가져오는 중…' : willFetch ? '본문 가져오기' : '불러오기'}
             </button>
           </div>
+          {mock ? null : fetchErr ? (
+            <p className="error" role="alert">
+              {fetchErr}
+            </p>
+          ) : notice ? (
+            <p className="small" role="status">
+              {notice}
+            </p>
+          ) : (
+            <p className="muted small">정책브리핑 기사 주소를 넣으면 본문을 자동으로 가져와요. (베타)</p>
+          )}
           <label htmlFor="source-name" style={{ marginTop: 12 }}>
             출처 이름 <span className="muted small">비우면 주소에서 추정해요 ({sourceLabel({ source_url: url || null })})</span>
           </label>
@@ -56,7 +102,16 @@ export default function InputView({ wf }: { wf: Workflow }) {
           <label htmlFor="text" style={{ marginTop: 12 }}>
             원문 본문
           </label>
-          <textarea id="text" rows={mock ? 4 : 10} value={text} onChange={(e) => setText(e.target.value)} placeholder="본문을 붙여넣어 주세요." />
+          <textarea
+            id="text"
+            rows={mock ? 4 : 10}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              if (!e.target.value.trim()) setTitle(null)
+            }}
+            placeholder="본문을 붙여넣거나, 위에 정책브리핑 주소를 넣고 '본문 가져오기'를 눌러 주세요."
+          />
           <p className="error" id="inputerror" role="alert">
             {err || wf.error || ''}
           </p>
