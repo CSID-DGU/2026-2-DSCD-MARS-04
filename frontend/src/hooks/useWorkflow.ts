@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type SourceOption } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 입력', '정보 선택', '카드 편집', '검사 결과', '게시 미리보기', '다운로드'] as const
@@ -32,6 +32,7 @@ export interface Workflow {
   setReader: (i: number) => void
   clearError: () => void
   pickSource: (key: string) => Promise<DocumentIn | null>
+  extractSource: (url: string) => Promise<ExtractedSource>
   analyze: (body: DocumentIn) => Promise<void>
   toggleGroup: (id: string) => void
   selectAll: () => void
@@ -245,6 +246,7 @@ export function useWorkflow(): Workflow {
       setReader,
       clearError: () => setError(null),
       pickSource: (key) => api().sourceText(key),
+      extractSource: (url) => api().extractSource(url),
       analyze,
       toggleGroup,
       selectAll: () => setSelected(new Set(document?.groups.map((g) => g.group_id) ?? [])),

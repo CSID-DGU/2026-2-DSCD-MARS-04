@@ -17,6 +17,16 @@ export interface DocumentIn {
   license?: string | null
 }
 
+/** 정책브리핑 주소에서 가져온 제목·본문 (베타). 사람이 확인한 뒤 분석에 쓴다 */
+export interface ExtractedSource {
+  source_url: string
+  source_name: string
+  title: string
+  text: string
+  published: string | null
+  char_count: number
+}
+
 export interface StartedJob {
   document_id: string
   job_id: string
@@ -37,6 +47,8 @@ export interface CardSyncApi {
   sources(): Promise<SourceOption[]>
   /** 추천 목록에서 고른 원문의 본문 텍스트 (http는 없음) */
   sourceText(key: string): Promise<DocumentIn | null>
+  /** 정책브리핑 기사 주소에서 제목·본문을 가져온다 (베타, 정책브리핑만 지원) */
+  extractSource(url: string): Promise<ExtractedSource>
   createDocument(body: DocumentIn): Promise<StartedJob>
   getJob(jobId: string): Promise<Job>
   getDocument(documentId: string): Promise<Document>
