@@ -93,6 +93,15 @@ export default function App() {
           <img src="/logo.svg" alt="" />
           CardSync
         </a>
+        {onLanding ? (
+          <nav className="toplinks" aria-label="랜딩 바로가기">
+            <a href="#probs">문제</a>
+            <a href="#layers">과정</a>
+            <a href="#bench">비교</a>
+            <a href="#trust">출처</a>
+            <a href="#start">시작하기</a>
+          </nav>
+        ) : null}
         <div className="header-actions">
           {wf.mode === 'mock' ? <span className="small muted">샘플 데이터</span> : null}
           {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
@@ -103,6 +112,10 @@ export default function App() {
                 로그아웃
               </button>
             </>
+          ) : onLanding ? (
+            <button className="landing-start" onClick={start}>
+              시작하기
+            </button>
           ) : authOn ? (
             <button className="gsi-btn" onClick={() => void signIn()} aria-label="Sign in with Google">
               <svg viewBox="0 0 48 48" aria-hidden="true">
