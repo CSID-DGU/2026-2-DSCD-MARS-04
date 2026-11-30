@@ -1,8 +1,10 @@
 <div align="center">
 
-# CardSync (원문 근거 기반 카드뉴스 생성·검수 시스템)
+<img src="frontend/public/logo.svg" alt="CardSync 로고" width="120" />
 
-2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인 · MARS팀 (04)
+# CardSync (원문 근거 기반 카드뉴스 생성 및 검수 시스템)
+
+2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인 MARS팀 (04)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
@@ -42,7 +44,7 @@
   - [4.1 전체 파이프라인](#41-전체-파이프라인)
   - [4.2 정보 추출 및 묶음 분석](#42-정보-추출-및-묶음-분석)
   - [4.3 카드 생성](#43-카드-생성)
-  - [4.4 카드 검증 (사실성 · 완전성)](#44-카드-검증-사실성--완전성)
+  - [4.4 카드 검증 (사실성, 완전성)](#44-카드-검증-사실성-완전성)
   - [4.5 피드백 및 수정안 생성](#45-피드백-및-수정안-생성)
 - [5. 실험](#5-실험)
   - [5.1 실험 설계](#51-실험-설계)
@@ -73,8 +75,8 @@ CardSync는 카드뉴스 생성과 원문 검수를 하나의 제작 흐름으�
 | --- | --- | --- |
 | 1. 원문 입력 | 원문을 붙여 넣습니다. | 문장을 나누고 정보 묶음을 만듭니다. |
 | 2. 정보 선택 | 카드에 담을 정보 묶음을 고릅니다. | 묶음별 요약과 근거 문장을 보여 줍니다. |
-| 3. 카드 생성·편집 | 카드 문구를 확인하고 고칩니다. | 레이아웃을 고르고 카드 문구를 생성합니다. |
-| 4. 검수 | 문제 문구와 근거 원문을 확인합니다. | 사실성·완전성을 검사하고 수정안을 제시합니다. |
+| 3. 카드 생성, 편집 | 카드 문구를 확인하고 고칩니다. | 레이아웃을 고르고 카드 문구를 생성합니다. |
+| 4. 검수 | 문제 문구와 근거 원문을 확인합니다. | 사실성, 완전성을 검사하고 수정안을 제시합니다. |
 | 5. 저장 | 미리보기 후 내려받습니다. | 카드 이미지와 검수 기록을 내보냅니다. |
 
 **검증 범위.** 검증 기준은 **원문 충실성**, 즉 카드 문구가 입력 원문의 의미를 유지하는지입니다. 원문 자체가 사실인지 외부 자료로 확인하는 팩트체크는 하지 않습니다.
@@ -87,18 +89,18 @@ CardSync는 카드뉴스 생성과 원문 검수를 하나의 제작 흐름으�
 
 | 유형 | 예시 |
 | --- | --- |
-| 대상·조건 | 일부 대상에게만 적용되는 내용을 모든 사람에게 적용되는 것처럼 바꿉니다. |
-| 수치·단위 | 최대 지원금을 고정 지급액으로 쓰거나 월·연 단위를 바꿉니다. |
+| 대상, 조건 | 일부 대상에게만 적용되는 내용을 모든 사람에게 적용되는 것처럼 바꿉니다. |
+| 수치, 단위 | 최대 지원금을 고정 지급액으로 쓰거나 월, 연 단위를 바꿉니다. |
 | 기간 | 접수 기간과 지급 기간을 혼동합니다. |
-| 진행 상태·확실성 | 검토 중인 내용을 시행 확정으로 표현합니다. |
+| 진행 상태, 확실성 | 검토 중인 내용을 시행 확정으로 표현합니다. |
 | 예외사항 | 제외 대상을 빼서 적용 범위를 넓힙니다. |
-| 원문에 없는 추가 내용 | 원문에서 확인할 수 없는 혜택·수치·인과관계를 덧붙입니다. |
+| 원문에 없는 추가 내용 | 원문에서 확인할 수 없는 혜택, 수치, 인과관계를 덧붙입니다. |
 
 **예시**
 
 | 원문 | 왜곡된 카드 문구 | 왜곡 유형 |
 | --- | --- | --- |
-| 만 19~34세 청년에게 월 **최대** 20만 원 지원 | **모든** 청년에게 매월 20만 원 지급 | 대상·조건(연령 제한 삭제), 수치(최대 → 고정) |
+| 만 19~34세 청년에게 월 **최대** 20만 원 지원 | **모든** 청년에게 매월 20만 원 지급 | 대상, 조건(연령 제한 삭제), 수치(최대 → 고정) |
 
 ### 2.2 연구 질문
 
@@ -113,15 +115,15 @@ CardSync는 카드뉴스 생성과 원문 검수를 하나의 제작 흐름으�
 
 | 데이터 | 규모 | 출처 | 용도 | 상태 |
 | --- | --- | --- | --- | --- |
-| mFACE 한국어 요약 | 700행 (평가 698행, 평가자 만장일치 414행) | mFACE 공개 데이터. BBC 코리아 기사 100개 × 요약 7종, 평가자 3명 판정 | 요약 검증기·카드 사실성 검사기의 성능 평가 정답 | 완료 |
-| 비교용 정책브리핑 기사 | 기사 20건, 38세트 (CardSync 19 · 망고보드 19), 검사 대상 카드 157장 (표지·마무리 제외) | 정책브리핑 | CardSync와 망고보드 비교 판정 | 완료 |
+| mFACE 한국어 요약 | 700행 (평가 698행, 평가자 만장일치 414행) | mFACE 공개 데이터. BBC 코리아 기사 100개 × 요약 7종, 평가자 3명 판정 | 요약 검증기, 카드 사실성 검사기의 성능 평가 정답 | 완료 |
+| 비교용 정책브리핑 기사 | 기사 20건, 38세트 (CardSync 19, 망고보드 19), 검사 대상 카드 157장 (표지, 마무리 제외) | 정책브리핑 | CardSync와 망고보드 비교 판정 | 완료 |
 | 반복 일관성 실험 데이터 | 기사 10개, 카드 49장 (사실성 판정 단위 115개, 완전성 49개), 3회 반복 | CardSync로 생성한 카드 | temperature에 따른 판정 일관성 비교 | 완료 |
 | 변형 테스트 파일럿 | 기사 1건, 변형 6건 | CardSync로 생성한 카드 (지자체 전기자동차 보조금 기사) | 변형 테스트 모듈 검증, 판정 프롬프트 비교 | 완료 |
-| 변형 테스트 확장 | 목표 기사 50건 × 약 5변형 (약 250건) | 비교용 기사 20건 + AI Hub 긴 기사 30건 | 오류 유형별 검출률·오탐률 측정 | 구축 중 |
+| 변형 테스트 확장 | 목표 기사 50건 × 약 5변형 (약 250건) | 비교용 기사 20건 + AI Hub 긴 기사 30건 | 오류 유형별 검출률, 오탐률 측정 | 구축 중 |
 
 > CardSync 세트는 1건(a09)이 생성에 실패했고, 망고보드 세트는 1건(a03)이 없어 각각 19세트입니다.
 >
-> AI Hub 추상 요약 사실성 검증 데이터(101,386건)는 초기에 학습·평가 데이터로 검토했으나, 라벨 기준이 본 프로젝트의 사실성 기준과 달라 사실성 정답으로는 쓰지 않았습니다. 변형 테스트의 원문 후보로만 사용합니다.
+> AI Hub 추상 요약 사실성 검증 데이터(101,386건)는 초기에 학습 및 평가 데이터로 검토했으나, 라벨 기준이 본 프로젝트의 사실성 기준과 달라 사실성 정답으로는 쓰지 않았습니다. 변형 테스트의 원문 후보로만 사용합니다.
 
 ### 3.2 전처리
 
@@ -152,8 +154,8 @@ CardSync는 카드뉴스 생성과 원문 검수를 하나의 제작 흐름으�
 - **채점 근거:** CardSync가 만든 정보 묶음 요약을 두 서비스 공통 근거로 씁니다.
 - **사실성:** 정보 묶음 요약 단위로 판정합니다. 근거를 문장 단위로 쪼개 넣으면 같은 카드에서도 문제 카드 비율이 26%에서 41%로 흔들렸기 때문입니다.
 - **완전성:** 요약 문장 하나를 항목 하나로 채점합니다. 한 항목에 사실이 여러 개 있으면 하나만 빠져도 항목 전체가 "부분 전달"이 되어, 두 서비스의 차이가 드러나지 않았기 때문입니다.
-- **핵심·부가 구분:** 카드를 보기 전에 요약만 보고 한 번 정해 파일로 고정합니다. 판정할 때마다 정하게 하면 카드에서 빠진 문장을 "부가"로 돌리는 경향이 있었기 때문입니다.
-- **판정 주체:** AI 판정(gpt-6-luna가 카드 이미지·원문·요약을 보고 판정)을 1차로 쓰고, 사람이 최종 판정합니다. 필수 정보 작성자와 망고보드 카드 제작자는 판정에서 빠집니다.
+- **핵심, 부가 구분:** 카드를 보기 전에 요약만 보고 한 번 정해 파일로 고정합니다. 판정할 때마다 정하게 하면 카드에서 빠진 문장을 "부가"로 돌리는 경향이 있었기 때문입니다.
+- **판정 주체:** AI 판정(gpt-6-luna가 카드 이미지, 원문, 요약을 보고 판정)을 1차로 쓰고, 사람이 최종 판정합니다. 필수 정보 작성자와 망고보드 카드 제작자는 판정에서 빠집니다.
 
 ---
 
@@ -171,7 +173,7 @@ flowchart LR
   F --> G[카드 문구 생성<br/>+ 형식 검사]
   G --> H[사실성 검사]
   G --> I[완전성 검사]
-  H --> J[피드백·수정안]
+  H --> J[피드백, 수정안]
   I --> J
   J -. 수정 후 재검사 .-> H
 ```
@@ -199,7 +201,7 @@ flowchart LR
 - 생성 결과는 레이아웃별 글자 수 상한과 출력 형식을 코드로 검사하고, 통과하지 못하면 다시 생성합니다.
 - **긴 묶음 처리.** 요약이 카드 2장 분량(268자)을 넘는 묶음은 코드가 카드 2장을 지정합니다. 프롬프트로만 "길면 2장"을 지시했을 때는 "1장 우선" 조건과 충돌해 155개 묶음 중 2개에만 적용됐기 때문입니다.
 
-### 4.4 카드 검증 (사실성 · 완전성)
+### 4.4 카드 검증 (사실성, 완전성)
 
 | 검사 | 질문 | 판정 단위 | 판정값 |
 | --- | --- | --- | --- |
@@ -208,11 +210,11 @@ flowchart LR
 
 - **사실성 검사**는 LLM이 카드 문구마다 근거 문장 번호를 고르고 판정과 이유를 냅니다. 모델이 제시한 근거가 실제 원문에 없으면 "판단 불가"로 처리합니다.
 - **완전성 검사**는 묶음 요약을 핵심 정보와 생략을 허용하는 부가 정보로 나눈 뒤, 핵심 정보가 카드에 들어 있는지 판정합니다.
-- **하이브리드 검사기(대안).** LLM 판정과 비교하기 위해, 형태소 분석(Kiwi)으로 근거 문장을 찾고 한국어 NLI 모델(`Huffon/klue-roberta-base-nli`, 두 문장 사이의 함의·모순 판정)과 숫자·한정어 규칙을 합친 검사기를 `ai/verification/factuality/hybrid`에 구현했습니다.
+- **하이브리드 검사기(대안).** LLM 판정과 비교하기 위해, 형태소 분석(Kiwi)으로 근거 문장을 찾고 한국어 NLI 모델(`Huffon/klue-roberta-base-nli`, 두 문장 사이의 함의와 모순 판정)과 숫자, 한정어 규칙을 합친 검사기를 `ai/verification/factuality/hybrid`에 구현했습니다.
 
 ### 4.5 피드백 및 수정안 생성
 
-- 사실성·완전성 결과를 문구 단위로 합쳐(`ai/verification/feedback/merger.py`) 문제 유형, 근거 원문, 수정안을 함께 보여 줍니다.
+- 사실성, 완전성 결과를 문구 단위로 합쳐(`ai/verification/feedback/merger.py`) 문제 유형, 근거 원문, 수정안을 함께 보여 줍니다.
 - 제작자가 문구를 직접 고치거나 수정안을 적용하면, 내용이 바뀐 문구만 다시 검사합니다.
 
 ---
@@ -240,7 +242,7 @@ flowchart LR
 
 #### E1. 요약 검증기: 기본 프롬프트 대비 설계 프롬프트
 
-> 조건: mFACE 698행 (다수결) / 414행 (만장일치), gpt-6-luna, 추론 끔, temperature 0, 네 방법 모두 같은 모델·같은 문장 단위 판정
+> 조건: mFACE 698행 (다수결) / 414행 (만장일치), gpt-6-luna, 추론 끔, temperature 0, 네 방법 모두 같은 모델과 같은 문장 단위로 판정
 
 | 방법 | 재현율 (다수결) | BAcc (다수결) | 재현율 (만장일치) | BAcc (만장일치) |
 | --- | --- | --- | --- | --- |
@@ -277,7 +279,7 @@ flowchart LR
 
 #### E3. 판정 프롬프트 비교 (변형 테스트 파일럿)
 
-> 조건: 기사 1건, 변형 6건(사실성 4 · 완전성 2), gpt-4.1-mini, 1회 실행
+> 조건: 기사 1건, 변형 6건(사실성 4, 완전성 2), gpt-4.1-mini, 1회 실행
 
 | 프롬프트 | 기대 판정 일치 | 오류 검출 | 정상 문구 유지 | 입력 토큰 |
 | --- | --- | --- | --- | --- |
@@ -294,8 +296,8 @@ flowchart LR
 
 | 지표 | 원래 카드 | 구조 변경 | 구조 변경 + 생성 모델 gpt-6-sol | 망고보드 |
 | --- | --- | --- | --- | --- |
-| 사실성 · 문제 카드 비율 (낮을수록 좋음) | 28% | 21% | **3%** | 85% |
-| 완전성 · 전달률 (높을수록 좋음) | 54% | 61% | **84%** | 22% |
+| 사실성: 문제 카드 비율 (낮을수록 좋음) | 28% | 21% | **3%** | 85% |
+| 완전성: 전달률 (높을수록 좋음) | 54% | 61% | **84%** | 22% |
 
 - **구조 변경**은 긴 묶음을 카드 2장으로 생성하고, 사실성 검사기 모델을 gpt-6-luna로 바꾸고, 근거를 문장 번호로 고르게 한 변경입니다.
 - 같은 카드를 반복 판정할 때 전달률이 최대 22%p 흔들렸으므로, 구조 변경 단계의 작은 차이는 판정 흔들림 범위 안에 있습니다.
@@ -305,8 +307,8 @@ flowchart LR
 
 **카드 사실성 검사기가 놓친 오류 (E2)**
 
-- 원문에 없는 지역·장소 덧붙임 (예: 원문에는 나라만 있는데 "수도 ○○에서"를 붙임)
-- 과장·일반화 ("거리마다", "늘고 있다", "논란이 끊이지 않고")
+- 원문에 없는 지역, 장소 덧붙임 (예: 원문에는 나라만 있는데 "수도 ○○에서"를 붙임)
+- 과장, 일반화 ("거리마다", "늘고 있다", "논란이 끊이지 않고")
 - 서로 다른 시점의 일을 하나로 합침
 - gpt-4.1-mini 기준으로 틀린 요약 182행을 "뒷받침됨"으로 통과시켰습니다. 반면 "근거 부족"과 "왜곡 의심" 판정은 나오면 대부분 맞았습니다(120행 중 111행).
 
@@ -315,13 +317,13 @@ flowchart LR
 | 서비스 | 주된 오류 | 예 |
 | --- | --- | --- |
 | 망고보드 | 원문에 없는 내용 추가 | 원문에 없는 상담센터 안내 추가, 57만 명과 8만 명을 65만 명으로 합산 |
-| CardSync | 한정·확정 표현의 변화 | "양육비를 받지 못하는 한부모"를 "모든 한부모"로, "협력해 나가기로 했다"를 "협력할 예정"으로 표현 |
+| CardSync | 한정, 확정 표현의 변화 | "양육비를 받지 못하는 한부모"를 "모든 한부모"로, "협력해 나가기로 했다"를 "협력할 예정"으로 표현 |
 
 **완전성 손실이 생기는 단계**
 
 - 정보가 빠지는 곳은 488자 이상인 긴 묶음 요약을 카드 한 장(본문 약 110자)으로 줄이는 단계였습니다. 카드에 담을 공간 자체가 병목입니다.
 - 같은 공간에서도 생성 모델에 따라 담기는 양이 달랐습니다(기사 1 전달률: 구조 변경 51% → 생성 모델 변경 74%).
-- 카드 단계에 숫자·한정어 규칙 검사를 붙이는 방안도 검토했습니다. 그러나 AI 판정이 사실성 오류로 본 CardSync 카드 22장 중 규칙으로 잡히는 카드는 2장(9%)뿐이어서 적용하지 않았습니다. 나머지는 시점 기준 차이("내년"과 "2027년"), 범위 축소, 확정성 변화였고, LLM 검사기가 이미 잡고 있었습니다.
+- 카드 단계에 숫자, 한정어 규칙 검사를 붙이는 방안도 검토했습니다. 그러나 AI 판정이 사실성 오류로 본 CardSync 카드 22장 중 규칙으로 잡히는 카드는 2장(9%)뿐이어서 적용하지 않았습니다. 나머지는 시점 기준 차이("내년"과 "2027년"), 범위 축소, 확정성 변화였고, LLM 검사기가 이미 잡고 있었습니다.
 
 ---
 
@@ -331,10 +333,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  U[사용자] --> FE[Frontend<br/>React · Vite<br/>Vercel]
+  U[사용자] --> FE[Frontend<br/>React, Vite<br/>Vercel]
   FE -- Google 로그인 --> SB[(Supabase Auth)]
   FE -- REST /api/v1 + JWT --> CADDY[Caddy<br/>HTTPS]
-  subgraph EC2[AWS EC2 · Docker Compose]
+  subgraph EC2[AWS EC2 / Docker Compose]
     CADDY --> API[FastAPI]
   end
   API --> DB[(PostgreSQL<br/>Supabase)]
@@ -342,9 +344,9 @@ flowchart LR
   API --> UNS[Unsplash API]
 ```
 
-- **비동기 작업 처리.** 분석·카드 생성·검사는 수십 초가 걸리므로, API는 요청을 받으면 202로 먼저 응답하고 작업을 백그라운드에서 실행합니다. 프론트엔드는 `GET /jobs/{job_id}`로 진행 단계를 조회합니다.
+- **비동기 작업 처리.** 분석, 카드 생성, 검사는 수십 초가 걸리므로, API는 요청을 받으면 202로 먼저 응답하고 작업을 백그라운드에서 실행합니다. 프론트엔드는 `GET /jobs/{job_id}`로 진행 단계를 조회합니다.
 - **배포.** 백엔드는 AWS EC2(서울 리전, t4g.small)에서 Docker Compose로 FastAPI와 Caddy(HTTPS 인증서 자동 발급) 두 컨테이너를 실행합니다. 프론트엔드는 `main` 브랜치에 머지되면 GitHub Actions가 Vercel에 배포합니다.
-- 백엔드 서버는 비용 문제로 시연·테스트 기간에만 켜 둡니다.
+- 백엔드 서버는 비용 문제로 시연, 테스트 기간에만 켜 둡니다.
 
 #### 애플리케이션 구성
 
@@ -374,14 +376,14 @@ flowchart LR
 
 | 분류 | 기술 | 사용 목적 |
 | --- | --- | --- |
-| Frontend | ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white) | 단계별 제작 화면, 카드 편집·미리보기 |
+| Frontend | ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white) | 단계별 제작 화면, 카드 편집, 미리보기 |
 | Backend | ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-2-E92063?logo=pydantic&logoColor=white) | AI 파이프라인과 같은 언어로 API 제공, 입출력 스키마 검증 |
-| LLM | ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4.1%20mini%20%7C%20GPT--6-412991?logo=openai&logoColor=white) | 정보 묶음 생성·요약, 카드 생성, 사실성·완전성 판정 |
+| LLM | ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4.1%20mini%20%7C%20GPT--6-412991?logo=openai&logoColor=white) | 정보 묶음 생성과 요약, 카드 생성, 사실성과 완전성 판정 |
 | NLP | ![Hugging Face](https://img.shields.io/badge/Transformers-KLUE--RoBERTa%20NLI-FFD21E?logo=huggingface&logoColor=black) ![PyTorch](https://img.shields.io/badge/PyTorch-NLI%20추론-EE4C2C?logo=pytorch&logoColor=white) ![Kiwi](https://img.shields.io/badge/Kiwi-형태소%20분석-5C6BC0) | 하이브리드 사실성 검사기의 근거 문장 매칭과 함의 판정 |
-| Database · Auth | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%7C%20DB-3FCF8E?logo=supabase&logoColor=white) | 원문·카드·검사 기록 저장, Google 로그인 |
+| Database, Auth | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%7C%20DB-3FCF8E?logo=supabase&logoColor=white) | 원문, 카드, 검사 기록 저장, Google 로그인 |
 | External API | ![Unsplash](https://img.shields.io/badge/Unsplash-API-000000?logo=unsplash&logoColor=white) | 카드 배경 사진 검색 |
 | Infra | ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![Caddy](https://img.shields.io/badge/Caddy-2-1F88C0?logo=caddy&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?logo=vercel&logoColor=white) | 백엔드 컨테이너 운영과 HTTPS, 프론트엔드 배포 |
-| Evaluation · CI | ![promptfoo](https://img.shields.io/badge/promptfoo-0.125-FF6F00) ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-lint-D7FF64?logo=ruff&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white) | 판정 회귀 테스트, 단위 테스트, 린트, 자동 배포 |
+| Evaluation, CI | ![promptfoo](https://img.shields.io/badge/promptfoo-0.125-FF6F00) ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-lint-D7FF64?logo=ruff&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white) | 판정 회귀 테스트, 단위 테스트, 린트, 자동 배포 |
 
 ### 6.3 주요 화면
 
@@ -395,17 +397,17 @@ flowchart LR
 
 <img src="docs/images/readme/02-groups.png" alt="정보 묶음 선택" width="760" />
 
-#### 3) 카드 생성 · 편집
+#### 3) 카드 생성, 편집
 
-<img src="docs/images/readme/03-edit.png" alt="카드 생성 · 편집" width="760" />
+<img src="docs/images/readme/03-edit.png" alt="카드 생성, 편집" width="760" />
 
 #### 4) 검수
 
 <img src="docs/images/readme/04-check.png" alt="검수" width="760" />
 
-#### 5) 미리보기 · 저장
+#### 5) 미리보기, 저장
 
-<img src="docs/images/readme/05-download.png" alt="미리보기 · 저장" width="760" />
+<img src="docs/images/readme/05-download.png" alt="미리보기, 저장" width="760" />
 
 ---
 
@@ -487,21 +489,21 @@ pip install -r requirements.txt
 
 ```text
 .
-├── frontend/            # React 웹 (views: 단계별 화면, api: 백엔드·mock 클라이언트)
-├── backend/             # FastAPI 서버 (main.py: 라우트, services: 작업 흐름, core: 인증·저장소·로깅)
+├── frontend/            # React 웹 (views: 단계별 화면, api: 백엔드 및 mock 클라이언트)
+├── backend/             # FastAPI 서버 (main.py: 라우트, services: 작업 흐름, core: 인증, 저장소, 로깅)
 ├── ai/
-│   ├── analysis/        # 정보 묶음 생성·요약
-│   ├── generation/      # 레이아웃 선택·카드 문구 생성·형식 검사
-│   ├── verification/    # 사실성(LLM·하이브리드)·완전성·일관성 검사, 피드백
+│   ├── analysis/        # 정보 묶음 생성, 요약
+│   ├── generation/      # 레이아웃 선택, 카드 문구 생성, 형식 검사
+│   ├── verification/    # 사실성(LLM, 하이브리드), 완전성, 일관성 검사, 피드백
 │   ├── correction/      # 수정 정책
-│   └── evaluation/      # 판정 프롬프트 비교(ablation)·변형 테스트(metamorphic)
-├── data_pipeline/       # 문장 분리·정보 추출, 공통 스키마
-├── renderer/            # 카드 렌더링 템플릿·내보내기
+│   └── evaluation/      # 판정 프롬프트 비교(ablation), 변형 테스트(metamorphic)
+├── data_pipeline/       # 문장 분리, 정보 추출, 공통 스키마
+├── renderer/            # 카드 렌더링 템플릿, 내보내기
 ├── data/                # 레이아웃 정의, 샘플, 실험 결과
 ├── experiments/         # promptfoo 판정 회귀 테스트, 분석 스크립트
 ├── tests/               # pytest
-├── Dockerfile · docker-compose.yml · Caddyfile
-└── .github/             # CI·배포 워크플로, 이슈·PR 템플릿
+├── Dockerfile, docker-compose.yml, Caddyfile
+└── .github/             # CI, 배포 워크플로, 이슈와 PR 템플릿
 ```
 
 ---
@@ -510,9 +512,9 @@ pip install -r requirements.txt
 
 | 이름 | 역할 | GitHub |
 | --- | --- | --- |
-| 김윤지 | 시스템 구조 설계, React·FastAPI 연결, 카드 편집·렌더링, 배포 | [@yooncandooit](https://github.com/yooncandooit) |
-| 박수연 | 카드 문구 생성·재생성, 근거 연결, 검증 흐름 연동 | [@krlyeon](https://github.com/krlyeon) |
-| 장서준 | 데이터 확인·선별·분할, 기준선과 검증 모델 | [@SeojunJang](https://github.com/SeojunJang) |
+| 장서준 | 데이터 확인, 선별, 분할, 기준선과 검증 모델 | [@SeojunJang](https://github.com/SeojunJang) |
+| 김윤지 | 시스템 구조 설계, React와 FastAPI 연결, 카드 편집, 렌더링, 배포 | [@yooncandooit](https://github.com/yooncandooit) |
+| 박수연 | 카드 문구 생성, 재생성, 근거 연결, 검증 흐름 연동 | [@krlyeon](https://github.com/krlyeon) |
 
 ---
 
@@ -526,7 +528,7 @@ pip install -r requirements.txt
 | GET | `/layouts` | 레이아웃 정의 조회 |
 | POST | `/documents` | 원문 등록 및 분석 시작 (202) |
 | GET | `/jobs/{job_id}` | 작업 상태 조회 |
-| GET | `/documents/{document_id}` | 원문·정보 묶음 조회 |
+| GET | `/documents/{document_id}` | 원문, 정보 묶음 조회 |
 | PUT | `/documents/{document_id}/selection` | 카드에 담을 정보 묶음 저장 |
 | POST | `/documents/{document_id}/cards` | 카드뉴스 생성 시작 |
 | GET | `/documents/{document_id}/cards` | 카드 목록 조회 |
@@ -545,7 +547,7 @@ pip install -r requirements.txt
 
 **작업 흐름**
 
-1. 이슈 템플릿(feature · fix · task)으로 이슈를 만듭니다.
+1. 이슈 템플릿(feature, fix, task)으로 이슈를 만듭니다.
 2. `dev`에서 작업 브랜치를 만듭니다.
 3. PR 템플릿에 관련 이슈(`close #번호`)와 작업 영역을 적습니다.
 4. CI를 통과하면 `dev`에 머지합니다.
@@ -559,7 +561,7 @@ pip install -r requirements.txt
 
 | 작업 | 내용 |
 | --- | --- |
-| python | Ruff 린트·포맷 검사, pytest (PostgreSQL 17 서비스 컨테이너) |
+| python | Ruff 린트, 포맷 검사, pytest (PostgreSQL 17 서비스 컨테이너) |
 | frontend | lint, build |
 | promptfoo-smoke | API 키 없이 저장된 판정 결과 재생 |
 | commit-msg | PR 안의 커밋 메시지 형식 검사 |
