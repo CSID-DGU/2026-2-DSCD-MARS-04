@@ -163,6 +163,8 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .ws .hint{font-size:13px;color:var(--muted);margin:12px 0 10px}
 .ws .okmsg{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ok);margin-top:14px}
+/* AI 제안을 써 넣는 동안 카드 테두리를 초록으로 */
+.ws .wthumb.typing{box-shadow:0 0 0 3px var(--ok),0 0 0 7px var(--okbg);border-radius:6px}
 .ws .judge{font-size:12px;color:var(--muted);margin:12px 0 0}
 
 /* 5 미리보기 */
@@ -235,3 +237,34 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 }
 @media (max-width:420px){.ws .phone{width:316px;padding:48px 8px 24px}}
 @media (prefers-reduced-motion:reduce){.ws *,.ws *::before,.ws *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* 카드 생성 대기: 캐릭터와 글자가 써지는 작은 카드 (팝업 안, 뒤의 흐린 틀은 그대로) */
+.gen-preview{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:0 0 18px}
+.gen-preview .mascot{width:72px;height:88px}
+.gen-card{position:relative;width:150px;height:188px;border-radius:8px;background:#172c49;color:#fff;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 28px -14px rgba(10,20,40,.55);overflow:hidden}
+.gen-badge{width:fit-content;background:#0866d9;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px}
+.gen-card b{min-height:3.9em;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.04em;word-break:keep-all}
+.gen-card b.typing::after{content:'|';margin-left:1px;animation:genBlink .8s infinite}
+@keyframes genBlink{50%{opacity:0}}
+.gen-card i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18)}
+.gen-card i:last-child{width:60%}
+.mascot{overflow:visible;flex:none}
+.mascot .m-body{filter:drop-shadow(0 4px 8px rgba(20,40,74,.16)) drop-shadow(0 1px 2px rgba(20,40,74,.12))}
+.mascot .m-all{transform-box:fill-box;transform-origin:50% 100%;animation:mBob .9s ease-in-out infinite alternate}
+@keyframes mBob{to{transform:translateY(-4px)}}
+.mascot .m-eyes ellipse{transform-box:fill-box;transform-origin:center;animation:mBlink 3.6s infinite}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.mascot .m-arms-up,.mascot .m-paper,.mascot .m-glass,.mascot .m-happy,.mascot .m-spark,.mascot .m-q{display:none}
+.mascot[data-s=carry] .m-arms,.mascot[data-s=happy] .m-arms{display:none}
+.mascot[data-s=carry] .m-arms-up,.mascot[data-s=happy] .m-arms-up,.mascot[data-s=carry] .m-paper,.mascot[data-s=look] .m-glass,.mascot[data-s=happy] .m-happy,.mascot[data-s=happy] .m-spark,.mascot[data-s=puzzled] .m-q{display:block}
+.mascot[data-s=carry] .m-all{animation-duration:.42s}
+.mascot[data-s=happy] .m-eyes{display:none}
+.mascot[data-s=happy] .m-all{animation:mHop .5s cubic-bezier(.3,1.6,.5,1) infinite alternate}
+@keyframes mHop{from{transform:translateY(0) scaleY(.95)}to{transform:translateY(-9px)}}
+.mascot .m-spark{animation:mTwinkle .9s ease-in-out infinite alternate}
+@keyframes mTwinkle{from{opacity:.3}to{opacity:1}}
+.mascot[data-s=look] .m-eyes{animation:mPeek 1.3s ease-in-out infinite alternate}
+@keyframes mPeek{from{transform:translateX(-2.5px)}to{transform:translateX(2.5px)}}
+.mascot .m-glass{transform-box:fill-box;transform-origin:30% 100%;animation:mSwing 1.3s ease-in-out infinite alternate}
+@keyframes mSwing{from{transform:rotate(-10deg)}to{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.mascot *,.gen-card *{animation:none!important}}
