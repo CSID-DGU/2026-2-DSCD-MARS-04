@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import Bar from '../components/common/Bar'
 import Head from '../components/common/Head'
+import Icon from '../components/common/Icon'
 import { sourceLabel } from '../components/card/util'
 import type { Workflow } from '../hooks/useWorkflow'
 
@@ -63,64 +65,72 @@ export default function InputView({ wf }: { wf: Workflow }) {
     await wf.analyze({ text: t, title, source_url: u || null, source_name: name === '원문' ? null : name })
   }
 
+  const label = fetching ? '가져오는 중…' : willFetch ? '본문 가져오기' : '이 글로 시작하기'
+
   return (
-    <>
-      <Head title="어떤 이야기를 전할까요?" lead="기사나 보도자료 본문을 넣으면 원문을 문장 단위로 나눠 근거로 보관해요." />
-      <div className="grid">
-        <div className="paper">
-          <label htmlFor="url">원문 주소</label>
-          <div className="row nowrap">
-            <input
-              type="url"
-              id="url"
-              placeholder="https://www.korea.kr/news/..."
-              value={url}
+    <div className="view">
+      <Head title="카드로 만들 글을 넣어 주세요" lead="보도자료나 공지문 본문을 붙여넣으면 문장마다 번호를 붙여 둬요. 카드에 들어가는 문장은 모두 이 번호로 원문과 이어져요." />
+      <div className="input-grid">
+        <div>
+          <label className="field" htmlFor="url">
+            <span>
+              원문 주소 <small>정책브리핑 기사는 주소만 넣어도 본문을 가져와요 (베타)</small>
+            </span>
+            <div className="inrow">
+              <input
+                type="url"
+                id="url"
+                placeholder="https://www.korea.kr/news/..."
+                value={url}
+                onChange={(e) => {
+                  setUrl(e.target.value)
+                  setFetchErr('')
+                }}
+              />
+              {mock ? null : (
+                <button className="btn" onClick={fetchText} disabled={fetching || !url.trim()}>
+                  {fetching ? '가져오는 중…' : '본문 가져오기'}
+                </button>
+              )}
+            </div>
+            {mock ? null : fetchErr ? (
+              <small className="over" role="alert">
+                {fetchErr}
+              </small>
+            ) : notice ? (
+              <small role="status">{notice}</small>
+            ) : null}
+          </label>
+          <label className="field" htmlFor="source-name">
+            <span>
+              글 출처 <small>비우면 주소에서 추정해요 ({sourceLabel({ source_url: url || null })})</small>
+            </span>
+            <input type="text" id="source-name" placeholder="예: 대한민국 정책브리핑, 아산시청" value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
+          </label>
+          <label className="field" htmlFor="text">
+            <span>본문</span>
+            <textarea
+              id="text"
+              value={text}
               onChange={(e) => {
-                setUrl(e.target.value)
-                setFetchErr('')
+                setText(e.target.value)
+                if (!e.target.value.trim()) setTitle(null)
               }}
+              placeholder="본문을 붙여넣거나, 위에 정책브리핑 주소를 넣고 '본문 가져오기'를 눌러 주세요."
             />
-            <button className="primary" id="analyze" onClick={submit} disabled={fetching}>
-              {fetching ? '가져오는 중…' : willFetch ? '본문 가져오기' : '불러오기'}
-            </button>
-          </div>
-          {mock ? null : fetchErr ? (
-            <p className="error" role="alert">
-              {fetchErr}
-            </p>
-          ) : notice ? (
-            <p className="small" role="status">
-              {notice}
-            </p>
-          ) : (
-            <p className="muted small">정책브리핑 기사 주소를 넣으면 본문을 자동으로 가져와요. (베타)</p>
-          )}
-          <label htmlFor="source-name" style={{ marginTop: 12 }}>
-            출처 이름 <span className="muted small">비우면 주소에서 추정해요 ({sourceLabel({ source_url: url || null })})</span>
+            <small>{text.length.toLocaleString()}자</small>
           </label>
-          <input type="text" id="source-name" placeholder="예: 대한민국 정책브리핑, 아산시청" value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
-          <label htmlFor="text" style={{ marginTop: 12 }}>
-            원문 본문
-          </label>
-          <textarea
-            id="text"
-            rows={mock ? 4 : 10}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value)
-              if (!e.target.value.trim()) setTitle(null)
-            }}
-            placeholder="본문을 붙여넣거나, 위에 정책브리핑 주소를 넣고 '본문 가져오기'를 눌러 주세요."
-          />
-          <p className="error" id="inputerror" role="alert">
+          <p className="err" id="inputerror" role="alert">
             {err || wf.error || ''}
           </p>
+        </div>
+        <div>
           {wf.sources.length ? (
             <>
-              <h3 className="sub">최근 정책브리핑</h3>
-              <div className="srclist">
+              <p className="side-title">최근 정책브리핑에서 고르기</p>
+              <div className="wsrclist">
                 {wf.sources.map((s) => (
-                  <button key={s.key} className={`srcrow ${picked === s.key ? 'on' : ''}`} onClick={() => pick(s.key)}>
+                  <button key={s.key} className={`wsrcrow ${picked === s.key ? 'on' : ''}`} onClick={() => pick(s.key)}>
                     <b>{s.title}</b>
                     <small>
                       {s.date} · 대한민국 정책브리핑 · 문장 {s.sentence_count}개
@@ -130,18 +140,17 @@ export default function InputView({ wf }: { wf: Workflow }) {
               </div>
             </>
           ) : null}
+          <p className="lic">정책브리핑 본문은 공공누리 제1유형이라 출처만 밝히면 쓸 수 있어요. 모든 카드에 출처가 들어가요.</p>
+          {wf.fallback ? <p className="lic">백엔드에 연결하지 못해 샘플 데이터로 동작 중이에요.</p> : null}
         </div>
-        <aside>
-          <h2>
-            원문은 남기고,
-            <br />
-            전할 내용만 고릅니다.
-          </h2>
-          <p className="muted">카드를 고쳐도 근거 문장은 사라지지 않아요. 문구가 바뀌면 검사 상태도 함께 바뀝니다.</p>
-          <p className="muted small">본문 텍스트는 공공누리 제1유형(출처 표시) 조건에 따라 쓰고, 모든 카드에 출처를 표기해요.</p>
-          {wf.fallback ? <p className="muted small">백엔드에 연결하지 못해 샘플 데이터로 동작 중이에요.</p> : null}
-        </aside>
       </div>
-    </>
+      <Bar>
+        <button className="btn primary" id="analyze" onClick={submit} disabled={fetching || (!text.trim() && !url.trim())}>
+          {willFetch ? null : <Icon name="pick" />}
+          {label}
+          <Icon name="right" />
+        </button>
+      </Bar>
+    </div>
   )
 }

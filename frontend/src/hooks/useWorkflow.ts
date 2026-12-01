@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
-export const STEP_NAMES = ['원문 입력', '정보 선택', '카드 편집', '검사 결과', '게시 미리보기', '다운로드'] as const
+export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
 export type Step = 0 | 1 | 2 | 3 | 4 | 5
 export type BusyKind = 'analysis' | 'generation' | 'check'
 
