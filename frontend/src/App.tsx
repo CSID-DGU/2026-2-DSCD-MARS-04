@@ -108,7 +108,6 @@ export default function App() {
             </nav>
           ) : null}
           <div className="header-actions">
-            {wf.mode === 'mock' ? <span className="small muted">샘플 데이터</span> : null}
             {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
             {authOn && session ? (
               <>
@@ -160,7 +159,7 @@ export default function App() {
         {!wf.ready ? (
           <p className="muted">{wf.error ?? '준비 중…'}</p>
         ) : wf.busy ? (
-          <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} />
+          <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
         ) : canShow ? (
           <View wf={wf} />
         ) : (
