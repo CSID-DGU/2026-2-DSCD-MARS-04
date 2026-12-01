@@ -7,3 +7,6 @@ export const STATUS: Record<CardStatus, { label: string; color: string; bg: stri
   pending: { label: '수정됨 · 재검사 필요', color: '#5f6877', bg: '#eef1f5' },
   unchecked: { label: '미검사', color: '#5f6877', bg: '#eef1f5' },
 }
+
+/** 작업 화면 상태 점·뱃지 색 이름 (workspace.css의 wdot·wpill) */
+export const DOT: Record<CardStatus, string> = { ok: 'ok', warn: 'warn', bad: 'bad', pending: 'stale', unchecked: '' }

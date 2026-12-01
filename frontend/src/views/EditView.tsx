@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import CardFrame from '../components/card/CardFrame'
 import { overflowed } from '../components/card/util'
+import Bar from '../components/common/Bar'
 import Head from '../components/common/Head'
-import { STATUS } from '../components/common/status'
+import Icon from '../components/common/Icon'
+import { DOT } from '../components/common/status'
 import type { Workflow } from '../hooks/useWorkflow'
 import { LAYOUT_NAME, type Card, type CardFields } from '../types/domain'
 
@@ -26,24 +28,14 @@ function usePreviewWidth(max: number) {
   return w
 }
 
-function Counter({ value, max }: { value: string; max?: number }) {
-  if (!max) return null
+function Field({ id, label, value, max, multi, onChange }: { id: string; label: string; value: string; max?: number; multi?: boolean; onChange: (v: string) => void }) {
   const n = value.replace(/\n/g, '').length
   return (
-    <span className={`count ${n > max ? 'over' : ''}`}>
-      {n}/{max}
-    </span>
-  )
-}
-
-function Field({ id, label, value, max, multi, onChange }: { id: string; label: string; value: string; max?: number; multi?: boolean; onChange: (v: string) => void }) {
-  return (
-    <>
-      <label htmlFor={id}>
-        {label} <Counter value={value} max={max} />
-      </label>
+    <label className="field" htmlFor={id}>
+      <span>{label}</span>
       {multi ? <textarea id={id} rows={3} value={value} onChange={(e) => onChange(e.target.value)} /> : <input type="text" id={id} value={value} onChange={(e) => onChange(e.target.value)} />}
-    </>
+      {max ? <small className={n > max ? 'over' : ''}>{n}/{max}자</small> : null}
+    </label>
   )
 }
 
@@ -114,7 +106,7 @@ export default function EditView({ wf }: { wf: Workflow }) {
 function EditCard({ wf }: { wf: Workflow }) {
   const n = wf.cards.length
   const card = wf.cards[wf.current]
-  const W = usePreviewWidth(460)
+  const W = usePreviewWidth(360)
   const liveRef = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState<CardFields>(() => ({ ...card }))
   const [over, setOver] = useState(false)
@@ -137,73 +129,85 @@ function EditCard({ wf }: { wf: Workflow }) {
   const L = LIMITS[card.layout_id] ?? {}
 
   return (
-    <>
-      <Head title="카드에서 직접 다듬으세요." lead="문구를 고치면 이전 검사 결과는 만료돼요. 근거 문장과 이미지 출처는 오른쪽에서 확인할 수 있어요." />
-      <div className="strip">
+    <div className="view">
+      <Head title="카드 문구를 다듬어 주세요" lead="고친 카드는 원문과 다시 맞춰 봐야 해요. 이 카드가 어느 문장에서 왔는지는 오른쪽에 있어요." />
+      <div className="wstrip">
         {wf.cards.map((x, i) => (
-          <button key={x.card_id} className={`thumb2 ${i === wf.current ? 'active' : ''}`} onClick={() => wf.setCurrent(i)} aria-label={`카드 ${i + 1}`}>
-            <CardFrame card={i === wf.current ? preview : x} index={i} total={n} width={92} />
-            <span className="small">
-              <i className="dot" style={{ background: STATUS[x.status].color }} />
+          <button key={x.card_id} className={`wthumb ${i === wf.current ? 'on' : ''}`} onClick={() => wf.setCurrent(i)} aria-label={`카드 ${i + 1}`}>
+            <CardFrame card={i === wf.current ? preview : x} index={i} total={n} width={84} />
+            <span className="lbl">
+              <i className={`wdot ${DOT[x.status]}`} />
               {i + 1} {LAYOUT_NAME[x.layout_id]}
             </span>
           </button>
         ))}
       </div>
-      <div className="grid">
+      <div className="edit-grid">
         <div>
-          <div id="livecard">
-            <CardFrame ref={liveRef} card={preview} index={wf.current} total={n} width={W} />
-          </div>
-          <p className="error small" role="status">
-            {over ? '글자가 카드 영역을 넘쳐요. 문구를 줄여 주세요.' : ''}
-          </p>
-        </div>
-        <div className="paper">
-          <div className="row between">
-            <span className="code">
-              {LAYOUT_NAME[card.layout_id]} · 근거 {card.sids.join(' ')}
-            </span>
-            <span className="status">{STATUS[card.status].label}</span>
-          </div>
-          {card.layout_id === 'cover' ? <Field id="f-category" label="카테고리" value={draft.category ?? ''} max={L.category} onChange={(v) => change({ category: v })} /> : null}
-          <Field id="f-title" label="제목" value={draft.title} max={L.title} multi={card.layout_id === 'cover'} onChange={(v) => change({ title: v })} />
-          {card.layout_id === 'body' || card.layout_id === 'closing' ? <Field id="f-body" label="본문" value={draft.body ?? ''} max={L.body} multi onChange={(v) => change({ body: v })} /> : null}
-          {card.layout_id === 'closing' ? <Field id="f-cta" label="행동 유도" value={draft.cta ?? ''} max={L.cta} onChange={(v) => change({ cta: v })} /> : null}
-          {card.layout_id === 'checklist' || card.layout_id === 'steps' ? (
-            <Field id="f-items" label="항목 · 한 줄에 하나씩, 2~6개" value={(draft.items ?? []).join('\n')} multi onChange={(v) => change({ items: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />
-          ) : null}
-          {card.layout_id === 'compare' ? (
-            <div className="two-in">
-              <Field id="f-ll" label="왼쪽 이름" value={draft.left?.label ?? ''} onChange={(v) => change({ left: { label: v, value: draft.left?.value ?? '' } })} />
-              <Field id="f-rl" label="오른쪽 이름" value={draft.right?.label ?? ''} onChange={(v) => change({ right: { label: v, value: draft.right?.value ?? '' } })} />
-              <Field id="f-lv" label="왼쪽 내용" value={draft.left?.value ?? ''} onChange={(v) => change({ left: { label: draft.left?.label ?? '', value: v } })} />
-              <Field id="f-rv" label="오른쪽 내용" value={draft.right?.value ?? ''} onChange={(v) => change({ right: { label: draft.right?.label ?? '', value: v } })} />
-            </div>
-          ) : null}
-          {wf.error ? (
-            <p className="error small" role="alert">
-              {wf.error}
+          <CardFrame ref={liveRef} card={preview} index={wf.current} total={n} width={W} />
+          {over ? (
+            <p className="err" role="status">
+              글자가 카드 영역을 넘쳐요. 문구를 줄여 주세요.
             </p>
           ) : null}
-          <details>
-            <summary>근거 문장 {card.sids.length}개</summary>
-            {card.sids.map((id) => (
-              <blockquote key={id}>
-                <sup>{id}</sup> {sentences.get(id)}
-              </blockquote>
-            ))}
-          </details>
-          <h3 className="sub">카드 이미지</h3>
-          <ImagePanel card={card} wf={wf} />
+        </div>
+        <div>
+          <div className="panel">
+            <h2>문구</h2>
+            {card.status === 'pending' ? <p className="stale-note">문구가 바뀌었어요. 원문과 다시 맞춰 볼게요.</p> : null}
+            {card.layout_id === 'cover' ? <Field id="f-category" label="카테고리" value={draft.category ?? ''} max={L.category} onChange={(v) => change({ category: v })} /> : null}
+            <Field id="f-title" label="제목" value={draft.title} max={L.title} multi={card.layout_id === 'cover'} onChange={(v) => change({ title: v })} />
+            {card.layout_id === 'body' || card.layout_id === 'closing' ? <Field id="f-body" label="본문" value={draft.body ?? ''} max={L.body} multi onChange={(v) => change({ body: v })} /> : null}
+            {card.layout_id === 'closing' ? <Field id="f-cta" label="행동 유도" value={draft.cta ?? ''} max={L.cta} onChange={(v) => change({ cta: v })} /> : null}
+            {card.layout_id === 'checklist' || card.layout_id === 'steps' ? (
+              <Field id="f-items" label="항목 · 한 줄에 하나씩, 2~6개" value={(draft.items ?? []).join('\n')} multi onChange={(v) => change({ items: v.split('\n').map((x) => x.trim()).filter(Boolean) })} />
+            ) : null}
+            {card.layout_id === 'compare' ? (
+              <div className="two-in">
+                <Field id="f-ll" label="왼쪽 이름" value={draft.left?.label ?? ''} onChange={(v) => change({ left: { label: v, value: draft.left?.value ?? '' } })} />
+                <Field id="f-rl" label="오른쪽 이름" value={draft.right?.label ?? ''} onChange={(v) => change({ right: { label: v, value: draft.right?.value ?? '' } })} />
+                <Field id="f-lv" label="왼쪽 내용" value={draft.left?.value ?? ''} onChange={(v) => change({ left: { label: draft.left?.label ?? '', value: v } })} />
+                <Field id="f-rv" label="오른쪽 내용" value={draft.right?.value ?? ''} onChange={(v) => change({ right: { label: draft.right?.label ?? '', value: v } })} />
+              </div>
+            ) : null}
+            {wf.error ? (
+              <p className="err" role="alert">
+                {wf.error}
+              </p>
+            ) : null}
+          </div>
+          <div className="panel">
+            <h2>이 카드의 원문</h2>
+            {card.sids.length ? (
+              <div className="srcs">
+                {card.sids.map((id) => (
+                  <p key={id}>
+                    <b>{id.slice(1)}번</b>
+                    {sentences.get(id)}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="note">원문 문장 없이 만든 카드예요. 원문과 맞춰 보지 않아요.</p>
+            )}
+          </div>
+          <div className="panel">
+            <h2>카드 사진</h2>
+            <ImagePanel card={card} wf={wf} />
+          </div>
         </div>
       </div>
-      <div className="bar">
-        <button onClick={() => wf.go(1)}>← 정보 다시 선택</button>
-        <button className="primary" onClick={() => wf.inspect()}>
-          전체 카드 검사 →
+      <Bar info={`${wf.current + 1} / ${n}번째 카드`}>
+        <button className="btn" onClick={() => wf.go(1)}>
+          <Icon name="left" />
+          이야기 다시 고르기
         </button>
-      </div>
-    </>
+        <button className="btn primary" onClick={() => wf.inspect()}>
+          <Icon name="verify" />
+          원문과 맞춰 보기
+          <Icon name="right" />
+        </button>
+      </Bar>
+    </div>
   )
 }

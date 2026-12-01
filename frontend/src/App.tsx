@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useEffect, useRef, useState } from 'react'
 import { SourceContext } from './components/card/SourceContext'
 import { sourceLabel } from './components/card/util'
+import Icon, { type IconName } from './components/common/Icon'
 import Loading from './components/common/Loading'
 import { signIn, supabase } from './lib/supabase'
 import { STEP_NAMES, useWorkflow, type BusyKind, type Step } from './hooks/useWorkflow'
@@ -13,6 +14,9 @@ import InputView from './views/InputView'
 import Landing from './views/Landing'
 import PreviewView from './views/PreviewView'
 import './styles/app.css'
+import './styles/workspace.css'
+
+const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
 
 export default function App() {
   const wf = useWorkflow()
@@ -80,64 +84,79 @@ export default function App() {
   return (
     <SourceContext.Provider value={sourceLabel(wf.document?.source)}>
       <header className="app-header">
-        <a
-          className="brand"
-          id="home-link"
-          href="#landing"
-          aria-label="CardSync 랜딩으로"
-          onClick={(e) => {
-            e.preventDefault()
-            setLanding(true)
-          }}
-        >
-          <img src="/logo.svg" alt="" />
-          CardSync
-        </a>
-        {onLanding ? (
-          <nav className="toplinks" aria-label="랜딩 바로가기">
-            <a href="#probs">문제</a>
-            <a href="#layers">과정</a>
-            <a href="#bench">비교</a>
-            <a href="#trust">출처</a>
-            <a href="#start">시작하기</a>
-          </nav>
-        ) : null}
-        <div className="header-actions">
-          {wf.mode === 'mock' ? <span className="small muted">샘플 데이터</span> : null}
-          {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
-          {authOn && session ? (
-            <>
-              <span className="small muted">{session.user.user_metadata.name ?? session.user.email}</span>
-              <button className="header-cta" onClick={logout}>
-                로그아웃
-              </button>
-            </>
-          ) : onLanding ? (
-            <button className="landing-start" onClick={start}>
-              시작하기
-            </button>
-          ) : authOn ? (
-            <button className="gsi-btn" onClick={() => void signIn()} aria-label="Sign in with Google">
-              <svg viewBox="0 0 48 48" aria-hidden="true">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-              </svg>
-              <span>Sign in with Google</span>
-            </button>
+        <div className="top-in">
+          <a
+            className="brand"
+            id="home-link"
+            href="#landing"
+            aria-label="CardSync 랜딩으로"
+            onClick={(e) => {
+              e.preventDefault()
+              setLanding(true)
+            }}
+          >
+            <img src="/logo.svg" alt="" />
+            CardSync
+          </a>
+          {onLanding ? (
+            <nav className="toplinks" aria-label="랜딩 바로가기">
+              <a href="#probs">문제</a>
+              <a href="#layers">과정</a>
+              <a href="#bench">비교</a>
+              <a href="#trust">출처</a>
+              <a href="#start">시작하기</a>
+            </nav>
           ) : null}
+          <div className="header-actions">
+            {wf.mode === 'mock' ? <span className="small muted">샘플 데이터</span> : null}
+            {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
+            {authOn && session ? (
+              <>
+                <span className="user small muted">{session.user.user_metadata.name ?? session.user.email}</span>
+                <button className={onLanding ? 'header-cta' : 'btn small'} onClick={logout}>
+                  로그아웃
+                </button>
+                {onLanding ? null : (
+                  <button className="btn small" onClick={() => setLanding(true)}>
+                    처음으로
+                  </button>
+                )}
+              </>
+            ) : onLanding ? (
+              <button className="landing-start" onClick={start}>
+                시작하기
+              </button>
+            ) : authOn ? (
+              <button className="gsi-btn" onClick={() => void signIn()} aria-label="Sign in with Google">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                <span>Sign in with Google</span>
+              </button>
+            ) : (
+              <button className="btn small" onClick={() => setLanding(true)}>
+                처음으로
+              </button>
+            )}
+          </div>
         </div>
+        <nav className="wsteps" id="steps" aria-label="제작 단계">
+          {STEP_NAMES.map((name, i) => {
+            const done = i !== wf.step && i <= wf.maxStep
+            return (
+              <button key={name} disabled={i > wf.maxStep || !!wf.busy} className={wf.step === i ? 'on' : done ? 'done' : ''} aria-current={wf.step === i ? 'step' : undefined} onClick={() => wf.go(i as Step)}>
+                <b>{done ? <Icon name="check" /> : <Icon name={STEP_ICONS[i]} />}</b>
+                {name}
+              </button>
+            )
+          })}
+        </nav>
       </header>
       <Landing onStart={start} />
-      <nav className="steps" id="steps" aria-label="제작 단계">
-        {STEP_NAMES.map((name, i) => (
-          <button key={name} disabled={i > wf.maxStep || !!wf.busy} className={wf.step === i ? 'active' : ''} aria-current={wf.step === i ? 'step' : undefined} onClick={() => wf.go(i as Step)}>
-            {i + 1} {name}
-          </button>
-        ))}
-      </nav>
-      <main id="app" className="scene">
+      <main id="app" className="ws">
         {!wf.ready ? (
           <p className="muted">{wf.error ?? '준비 중…'}</p>
         ) : wf.busy ? (
