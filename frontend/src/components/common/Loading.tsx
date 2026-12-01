@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { BusyKind } from '../../hooks/useWorkflow'
+import GenPreview from './GenPreview'
+import Mascot from './Mascot'
 import LoadingSkeleton from './LoadingSkeleton'
 
 /**
@@ -22,7 +24,7 @@ function progressAt(elapsed: number, expected: number): number {
   return 0.9 + 0.09 * (1 - Math.exp(-(elapsed - expected) / expected))
 }
 
-export default function Loading({ kind, count }: { kind: BusyKind; count: number; stage?: string | null }) {
+export default function Loading({ kind, count, topics }: { kind: BusyKind; count: number; stage?: string | null; topics?: string[] }) {
   const { title, steps, expected } = LOAD[kind]
   const [elapsed, setElapsed] = useState(0)
 
@@ -47,6 +49,13 @@ export default function Loading({ kind, count }: { kind: BusyKind; count: number
       <LoadingSkeleton kind={kind} count={count} />
       <div className="busy-backdrop" aria-hidden="true" />
       <div className="busy busy-panel" role="status" aria-live="polite" aria-busy="true">
+        {kind === 'generation' && topics?.length ? (
+          <GenPreview topics={topics} />
+        ) : (
+          <div className="gen-preview" aria-hidden="true">
+            <Mascot state="look" />
+          </div>
+        )}
         <h2 className="load-title">{title}</h2>
         <div className="load-steps">
           {steps.map((s, i) => (
@@ -62,6 +71,7 @@ export default function Loading({ kind, count }: { kind: BusyKind; count: number
           {sec}초 지남 · 보통 {expected - 10}~{expected}초 걸려요
           {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
         </p>
+        {kind === 'check' ? null : <p className="load-hint">{kind === 'analysis' ? '원문이 길수록 시간이 더 걸려요.' : '원문이 길고 고른 이야기가 많을수록 시간이 더 걸려요.'}</p>}
       </div>
     </div>
   )

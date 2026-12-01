@@ -44,6 +44,21 @@ function Detail({ card, i, n, wf }: { card: Card; i: number; n: number; wf: Work
   const issues = live ? ck.issues : []
   const canRepair = isProblem(card) && !!card.repair && pick({ ...card, ...card.repair.fields }) !== pick(card)
   const edit = () => (wf.setCurrent(i), wf.go(2))
+  const [typed, setTyped] = useState<Partial<CardFields> | null>(null)
+  // AI 제안 문구를 카드 위에 한 글자씩 써 넣은 뒤 실제로 저장한다
+  const fixWithAi = async () => {
+    const f = card.repair!.fields as Record<string, unknown>
+    const keys = Object.keys(f).filter((k) => typeof f[k] === 'string' && f[k] !== (card as unknown as Record<string, unknown>)[k])
+    const total = Math.max(1, ...keys.map((k) => (f[k] as string).length))
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      for (let n = 0; n <= total; n += Math.max(1, Math.ceil(total / 45))) {
+        setTyped(Object.fromEntries(keys.map((k) => [k, (f[k] as string).slice(0, n)])))
+        await new Promise((r) => setTimeout(r, 35))
+      }
+    setTyped(card.repair!.fields)
+    await wf.applyRepair(card.card_id)
+    setTyped(null)
+  }
   // 원문 구간이 들어 있는 문장을 찾아 그 문장만 보여 준다. 못 찾으면 근거 문장 전체
   const sourceOf = (span: string) => {
     const hit = card.sids.find((id) => span && sentences.get(id)?.includes(span))
@@ -52,8 +67,8 @@ function Detail({ card, i, n, wf }: { card: Card; i: number; n: number; wf: Work
 
   return (
     <div className="dgrid">
-      <button className="wthumb" style={{ padding: 0, border: 0 }} onClick={edit} aria-label={`카드 ${i + 1} 다듬기`}>
-        <CardFrame card={card} index={i} total={n} width={270} />
+      <button className={`wthumb ${typed ? 'typing' : ''}`} style={{ padding: 0, border: 0 }} onClick={edit} disabled={!!typed} aria-label={`카드 ${i + 1} 다듬기`}>
+        <CardFrame card={typed ? { ...card, ...typed } : card} index={i} total={n} width={270} />
       </button>
       <div>
         <Pill card={card} />
@@ -112,7 +127,7 @@ function Detail({ card, i, n, wf }: { card: Card; i: number; n: number; wf: Work
             ) : null}
             <div className="actions">
               {canRepair ? (
-                <button className="btn primary" onClick={() => wf.applyRepair(card.card_id)}>
+                <button className="btn primary" onClick={fixWithAi} disabled={!!typed}>
                   <Icon name="spark" />
                   AI 제안대로 고치기
                 </button>

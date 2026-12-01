@@ -60,21 +60,32 @@ function Edit({ count }: { count: number }) {
   )
 }
 
+// 검사 결과 화면과 같은 배치: 왼쪽 카드 목록, 오른쪽 고른 카드 상세
 function Check({ count }: { count: number }) {
   return (
-    <div className="sk-box sk-checks">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="sk-check">
-          <i className="sk-box sk-mini" />
-          <div>
-            <Bar w="34%" h={14} />
-            <div className="sk-pair">
-              <Lines n={3} />
-              <Lines n={3} />
-            </div>
+    <div className="sk-cgrid">
+      <div className="sk-list">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="sk-box sk-crow">
+            <i className="sk-cthumb" />
+            <Bar w="58%" />
+            <i className="sk-pill" />
           </div>
+        ))}
+      </div>
+      <div className="sk-box sk-pad sk-detail">
+        <i className="sk-box sk-dcard" />
+        <div>
+          <i className="sk-pill" />
+          <div className="sk-lines">
+            <Bar w="86%" h={18} />
+            <Bar w="60%" h={18} />
+          </div>
+          <Lines n={2} />
+          <i className="sk-diff" />
+          <i className="sk-diff" />
         </div>
-      ))}
+      </div>
     </div>
   )
 }
