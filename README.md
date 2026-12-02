@@ -57,7 +57,9 @@
   - [6.3 주요 화면](#63-주요-화면)
 - [7. 실행 방법](#7-실행-방법)
 - [8. 디렉토리 구조](#8-디렉토리-구조)
-- [9. 팀원 소개](#9-팀원-소개)
+- [9. 팀 소개](#9-팀-소개)
+  - [9.1 팀원](#91-팀원)
+  - [9.2 지도교수 & 멘토](#92-지도교수--멘토)
 - [10. 문서](#10-문서)
 
 ---
@@ -261,13 +263,22 @@ VITE_API_MODE=mock npm run dev
 
 ---
 
-## 9. 팀원 소개
+## 9. 팀 소개
+
+### 9.1 팀원
 
 | <a href="https://github.com/SeojunJang"><img src="https://github.com/SeojunJang.png" width="120px;" alt="장서준"/></a> | <a href="https://github.com/yooncandooit"><img src="https://github.com/yooncandooit.png" width="120px;" alt="김윤지"/></a> | <a href="https://github.com/krlyeon"><img src="https://github.com/krlyeon.png" width="120px;" alt="박수연"/></a> |
 | :---: | :---: | :---: |
 | **장서준** | **김윤지** | **박수연** |
 | 국제통상학과 | 정보통신공학과 | 정보통신공학과 |
 | [@SeojunJang](https://github.com/SeojunJang) | [@yooncandooit](https://github.com/yooncandooit) | [@krlyeon](https://github.com/krlyeon) |
+
+### 9.2 지도교수 & 멘토
+
+| 구분 | 이름 |
+| --- | --- |
+| 지도교수 | 김동호 교수님, 김민경 교수님 |
+| 멘토 | 강성지 멘토님 (네이버클라우드) |
 
 ---
 
