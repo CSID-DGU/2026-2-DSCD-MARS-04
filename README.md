@@ -202,12 +202,18 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 
 #### ERD / DB 설계 요약
 
-<!-- TODO: ERD 이미지와 주요 테이블 설명 -->
 <img src="docs/images/readme/erd.png" alt="ERD" width="760" />
 
-| 테이블 | 설명 |
-| --- | --- |
-| TODO | TODO |
+| 테이블 | 설명 | 기본 키 | 관계 |
+| --- | --- | --- | --- |
+| `documents` | 사용자가 넣은 원문 1건 | `id` | `user_id`로 Supabase 로그인 사용자와 연결 |
+| `cards` | 원문에서 만든 카드 1장, `ord`는 카드 순서 | `id` | 원문 1 : 카드 N |
+| `checks` | 카드 버전마다의 사실성, 완전성 판정 | `card_id`, `card_version` | 카드 1 : 검사 결과 N |
+| `jobs` | 분석, 카드 생성, 검사 작업의 진행 상태 | `id` | 원문 1 : 작업 N |
+
+- 행의 내용은 `data`(JSONB) 한 칸에 담고, 조회 조건에 쓰는 열만 따로 둡니다.
+- 테이블 사이 관계는 DB 외래 키 없이 코드에서 `document_id`, `card_id`로 잇는 논리적 관계입니다.
+- Supabase가 public 테이블을 Data API로 노출하므로 모든 테이블에 RLS(행 수준 보안)를 켜 둡니다.
 
 ### 6.2 기술 스택
 
