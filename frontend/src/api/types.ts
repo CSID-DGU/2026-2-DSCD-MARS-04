@@ -65,7 +65,8 @@ export interface Feed {
 }
 
 export interface FeedList {
-  builtin: { name: string; kind: SourceType }[]
+  /** hidden: 내 목록에서 숨긴 공용 출처(수집은 계속) */
+  builtin: { name: string; kind: SourceType; hidden: boolean }[]
   mine: Feed[]
 }
 
@@ -129,6 +130,10 @@ export interface CardSyncApi {
   materials(q?: { type?: SourceType; keyword?: string }): Promise<MaterialList>
   feeds(): Promise<FeedList>
   addFeed(body: { name: string; url: string; check_time: CheckTime }): Promise<Feed>
+  updateFeed(id: string, body: { enabled?: boolean; check_time?: CheckTime }): Promise<Feed>
+  /** 출처만 지운다. 이미 모은 글은 남는다 */
+  deleteFeed(id: string): Promise<void>
+  hideSource(name: string, hidden: boolean): Promise<void>
   createDocument(body: DocumentIn): Promise<StartedJob>
   getJob(jobId: string): Promise<Job>
   getDocument(documentId: string): Promise<Document>

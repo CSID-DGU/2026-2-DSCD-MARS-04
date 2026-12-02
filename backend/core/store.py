@@ -39,12 +39,18 @@ CREATE TABLE IF NOT EXISTS user_feeds (
     url TEXT NOT NULL, check_time TEXT NOT NULL, checked_at TEXT,
     enabled BOOLEAN NOT NULL DEFAULT TRUE, created_at TEXT NOT NULL, UNIQUE (user_id, url)
 );
+-- 공용 출처(이름)를 사용자 목록에서만 숨긴다. 수집은 계속된다
+CREATE TABLE IF NOT EXISTS hidden_sources (
+    user_id TEXT NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, name)
+);
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE checks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_feeds ENABLE ROW LEVEL SECURITY;
+ALTER TABLE hidden_sources ENABLE ROW LEVEL SECURITY;
 """
 
 
@@ -199,8 +205,8 @@ class Store:
         self, user_id: str, source_type: str | None, keyword: str | None, limit: int
     ) -> list[dict]:
         sql = f"SELECT {', '.join(SOURCE_COLS)} FROM sources"
-        sql += " WHERE (owner_id IS NULL OR owner_id=%s)"
-        params: list = [user_id]
+        sql += f" WHERE (owner_id IS NULL OR owner_id=%s) AND NOT {HIDDEN}"
+        params: list = [user_id, user_id]
         if source_type:
             sql += " AND source_type=%s"
             params.append(source_type)
@@ -216,11 +222,13 @@ class Store:
     def source_counts(self, user_id: str, today: str, week: str) -> dict:
         """today·week는 그 시각 이후에 모은 글을 센다. 마지막 수집 시각도 함께 준다."""
         with self._pool.connection() as db:
+            # 마지막 수집 시각은 숨긴 출처도 포함한다. 수집 자체는 계속 돌기 때문이다
             row = db.execute(
-                """SELECT count(*) FILTER (WHERE collected_at >= %s),
-                          count(*) FILTER (WHERE collected_at >= %s), max(collected_at)
+                f"""SELECT count(*) FILTER (WHERE collected_at >= %s AND NOT {HIDDEN}),
+                          count(*) FILTER (WHERE collected_at >= %s AND NOT {HIDDEN}),
+                          max(collected_at)
                    FROM sources WHERE owner_id IS NULL OR owner_id=%s""",
-                (today, week, user_id),
+                (today, user_id, week, user_id, user_id),
             ).fetchone()
         return {"today_count": row[0], "week_count": row[1], "last_collected_at": row[2]}
 
@@ -249,6 +257,46 @@ class Store:
     def mark_feed_checked(self, feed_id: str) -> None:
         self._write("UPDATE user_feeds SET checked_at=%s WHERE id=%s", (now(), feed_id))
 
+    def update_feed(self, feed_id: str, user_id: str, changes: dict) -> dict | None:
+        """changes: enabled·check_time 중 바꿀 것. 남의 출처거나 없으면 None."""
+        sets = ", ".join(f"{k}=%s" for k in changes) or "id=id"
+        with self._pool.connection() as db:
+            row = db.execute(
+                f"UPDATE user_feeds SET {sets} WHERE id=%s AND user_id=%s"
+                f" RETURNING {', '.join(FEED_COLS)}",
+                [*changes.values(), feed_id, user_id],
+            ).fetchone()
+        return dict(zip(FEED_COLS, row, strict=True)) if row else None
+
+    def delete_feed(self, feed_id: str, user_id: str) -> bool:
+        """출처만 지운다. 이미 모은 글(sources)은 남긴다."""
+        with self._pool.connection() as db:
+            cur = db.execute(
+                "DELETE FROM user_feeds WHERE id=%s AND user_id=%s", (feed_id, user_id)
+            )
+            return cur.rowcount > 0
+
+    # hidden_sources: 사용자가 목록에서 숨긴 공용 출처
+    def hidden_sources(self, user_id: str) -> set[str]:
+        with self._pool.connection() as db:
+            rows = db.execute(
+                "SELECT name FROM hidden_sources WHERE user_id=%s", (user_id,)
+            ).fetchall()
+        return {r[0] for r in rows}
+
+    def set_hidden(self, user_id: str, name: str, hidden: bool) -> None:
+        if hidden:
+            self._write(
+                "INSERT INTO hidden_sources (user_id, name, created_at) VALUES (%s, %s, %s)"
+                " ON CONFLICT DO NOTHING",
+                (user_id, name, now()),
+            )
+        else:
+            self._write("DELETE FROM hidden_sources WHERE user_id=%s AND name=%s", (user_id, name))
+
+
+# 공용 글 중 사용자가 숨긴 출처의 글. 매개변수로 user_id 하나를 받는다
+HIDDEN = "(owner_id IS NULL AND org IN (SELECT name FROM hidden_sources WHERE user_id=%s))"
 
 SOURCE_COLS = (
     "id",

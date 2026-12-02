@@ -158,3 +158,94 @@ def test_sources_and_feeds_api(store):
 
     app.dependency_overrides[current_user] = lambda: OTHER
     assert client.get(f"{BASE}/feeds").json()["data"]["mine"] == []
+
+
+def test_feed_update_and_delete_only_by_owner(store):
+    app = create_app(store=store, pipeline=object())
+    app.dependency_overrides[current_user] = lambda: ME
+    client = TestClient(app)
+    body = {"name": "학사 공지", "url": "https://school.example.ac.kr/rss"}
+    feed_id = client.post(f"{BASE}/feeds", json=body).json()["data"]["id"]
+    store.save_sources(
+        [collect.finish(i, ME) for i in collect.parse_feed(RSS.encode(), body | {"kind": "공지문"})]
+    )
+
+    app.dependency_overrides[current_user] = lambda: OTHER
+    assert client.patch(f"{BASE}/feeds/{feed_id}", json={"enabled": False}).status_code == 404
+    assert client.delete(f"{BASE}/feeds/{feed_id}").status_code == 404
+
+    app.dependency_overrides[current_user] = lambda: ME
+    res = client.patch(f"{BASE}/feeds/{feed_id}", json={"enabled": False, "check_time": "pm"})
+    assert {k: res.json()["data"][k] for k in ("enabled", "check_time")} == {
+        "enabled": False,
+        "check_time": "pm",
+    }
+    assert client.patch(f"{BASE}/feeds/{feed_id}", json={"check_time": "x"}).status_code == 422
+    assert client.delete(f"{BASE}/feeds/{feed_id}").status_code == 200
+    assert client.get(f"{BASE}/feeds").json()["data"]["mine"] == []
+    assert client.delete(f"{BASE}/feeds/{feed_id}").status_code == 404
+    # 출처를 지워도 이미 모은 글은 남는다
+    assert [r["title"] for r in store.list_sources(ME, None, None, 10)] == [
+        "계절학기 수강 신청 안내"
+    ]
+
+
+def test_run_skips_disabled_feed(store, monkeypatch):
+    monkeypatch.setattr(collect, "PUBLIC_ADAPTERS", {})
+    base = {"user_id": ME, "name": "학사 공지", "kind": "공지문", "check_time": "both"}
+    store.add_feed(
+        {
+            **base,
+            "id": "feed_on",
+            "url": "https://on.example.com/rss",
+            "enabled": True,
+            "created_at": "1",
+        }
+    )
+    store.add_feed(
+        {
+            **base,
+            "id": "feed_off",
+            "url": "https://off.example.com/rss",
+            "enabled": True,
+            "created_at": "2",
+        }
+    )
+    store.update_feed("feed_off", ME, {"enabled": False})
+    hosts = []
+
+    def handler(request):
+        hosts.append(request.url.host)
+        return httpx.Response(200, content=RSS.encode())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        collect.run(store, client, "am")
+    assert hosts == ["on.example.com"]
+
+
+def test_hidden_builtin_source(store):
+    app = create_app(store=store, pipeline=object())
+    app.dependency_overrides[current_user] = lambda: ME
+    client = TestClient(app)
+    store.save_sources([collect.finish(i) for i in collect.parse_korea_kr(KOREA_XML.encode())])
+    name = collect.BUILTIN[0]["name"]
+
+    assert (
+        client.put(f"{BASE}/feeds/hidden", json={"name": "없는 출처", "hidden": True}).status_code
+        == 404
+    )
+    assert (
+        client.put(f"{BASE}/feeds/hidden", json={"name": name, "hidden": True}).status_code == 200
+    )
+    assert client.get(f"{BASE}/feeds").json()["data"]["builtin"][0]["hidden"] is True
+    data = client.get(f"{BASE}/sources").json()["data"]
+    assert data["items"] == [] and data["week_count"] == 0
+    assert data["last_collected_at"] is not None  # 수집은 계속되므로 마지막 수집 시각은 남는다
+
+    # 다른 사용자에게는 그대로 보인다
+    app.dependency_overrides[current_user] = lambda: OTHER
+    assert len(client.get(f"{BASE}/sources").json()["data"]["items"]) == 1
+
+    app.dependency_overrides[current_user] = lambda: ME
+    client.put(f"{BASE}/feeds/hidden", json={"name": name, "hidden": False})
+    assert len(client.get(f"{BASE}/sources").json()["data"]["items"]) == 1

@@ -114,9 +114,11 @@ export function createMockApi(): CardSyncApi {
       return { source_url: s.document.source.source_url ?? url, source_name: '대한민국 정책브리핑', title: s.document.source.title ?? '', text, published: s.document.source.date ?? null, char_count: text.length }
     },
     materials: async (q) => {
-      const items = DEMO_MATERIALS.filter((m) => (!q?.type || m.source_type === q.type) && (!q?.keyword || m.keywords.includes(q.keyword)))
+      const hidden = new Set(feeds.builtin.filter((b) => b.hidden).map((b) => b.name))
+      const visible = DEMO_MATERIALS.filter((m) => !hidden.has(m.org))
+      const items = visible.filter((m) => (!q?.type || m.source_type === q.type) && (!q?.keyword || m.keywords.includes(q.keyword)))
       const today = new Date().setHours(0, 0, 0, 0)
-      return { items: clone(items), today_count: DEMO_MATERIALS.filter((m) => new Date(m.collected_at).getTime() >= today).length, week_count: 126, last_collected_at: DEMO_MATERIALS[0].collected_at }
+      return { items: clone(items), today_count: visible.filter((m) => new Date(m.collected_at).getTime() >= today).length, week_count: 126, last_collected_at: DEMO_MATERIALS[0].collected_at }
     },
     feeds: async () => clone(feeds),
     addFeed: async (body) => {
@@ -128,6 +130,21 @@ export function createMockApi(): CardSyncApi {
       const feed = { id: `feed-${feeds.mine.length + 1}`, name, url, kind: '공지문' as const, check_time: body.check_time, checked_at: null, enabled: true }
       feeds.mine.push(feed)
       return clone(feed)
+    },
+    updateFeed: async (id, body) => {
+      const feed = feeds.mine.find((f) => f.id === id)
+      if (!feed) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      Object.assign(feed, body)
+      return clone(feed)
+    },
+    deleteFeed: async (id) => {
+      if (!feeds.mine.some((f) => f.id === id)) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      feeds.mine = feeds.mine.filter((f) => f.id !== id)
+    },
+    hideSource: async (name, hidden) => {
+      const src = feeds.builtin.find((b) => b.name === name)
+      if (!src) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      src.hidden = hidden
     },
     createDocument: async (body: DocumentIn) => {
       const text = body.text.trim()

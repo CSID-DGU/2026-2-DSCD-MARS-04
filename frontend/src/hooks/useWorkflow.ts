@@ -38,6 +38,9 @@ export interface Workflow {
   materials: (q?: { type?: SourceType; keyword?: string }) => Promise<MaterialList>
   feeds: () => Promise<FeedList>
   addFeed: (body: { name: string; url: string; check_time: CheckTime }) => Promise<Feed>
+  updateFeed: CardSyncApi['updateFeed']
+  deleteFeed: CardSyncApi['deleteFeed']
+  hideSource: CardSyncApi['hideSource']
   startFrom: (m: Material) => void
   analyze: (body: DocumentIn) => Promise<void>
   toggleGroup: (id: string) => void
@@ -278,6 +281,9 @@ export function useWorkflow(): Workflow {
       materials: (q) => api().materials(q),
       feeds: () => api().feeds(),
       addFeed: (body) => api().addFeed(body),
+      updateFeed: (id, body) => api().updateFeed(id, body),
+      deleteFeed: (id) => api().deleteFeed(id),
+      hideSource: (name, hidden) => api().hideSource(name, hidden),
       startFrom: (m) => {
         setDraft({ text: m.body ?? '', title: m.title, source_url: m.url, source_name: m.org, license: m.license })
         setError(null)
