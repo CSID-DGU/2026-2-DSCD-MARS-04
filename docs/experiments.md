@@ -1,6 +1,20 @@
 # 실험
 
-CardSync 검사기의 평가 데이터, 실험 설계, 결과, 오류 분석입니다. 프로젝트 소개는 [README](../README.md)에 있습니다.
+CardSync의 단계별 기본 모델과 검사기의 평가 데이터, 실험 설계, 결과, 오류 분석입니다. 프로젝트 소개는 [README](../README.md)에 있습니다.
+
+## 단계별 모듈과 기본 모델
+
+| 단계 | 모듈 | 기본 모델 |
+| --- | --- | --- |
+| 문장 분리 | `data_pipeline/extraction/llm/sentence_splitter.py` | 규칙 기반 |
+| 정보 묶음 생성 | `ai/analysis/grouper.py` | gpt-4.1-mini |
+| 묶음 요약 | `ai/analysis/summarizer.py` | gpt-6-luna |
+| 레이아웃 선택 | `ai/generation/layout_selector.py` | gpt-4.1-mini |
+| 카드 문구 생성 | `ai/generation/card_generator.py` | gpt-4.1-mini |
+| 사실성 검사 | `ai/verification/factuality/llm` | gpt-6-sol |
+| 완전성 검사 | `ai/verification/completeness/llm` | gpt-6-luna |
+
+> 기본 모델은 `dev` 브랜치 코드의 기본값이며, 환경 변수(`GROUPING_MODEL`, `SUMMARY_MODEL`, `CARD_GENERATION_MODEL`, `VERIFICATION_MODEL` 등)로 바꿀 수 있습니다.
 
 ## 평가용 정답 데이터 구축
 
