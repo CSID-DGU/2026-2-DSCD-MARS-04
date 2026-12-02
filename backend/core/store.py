@@ -26,10 +26,25 @@ CREATE TABLE IF NOT EXISTS jobs (
     id TEXT PRIMARY KEY, document_id TEXT NOT NULL, user_id TEXT NOT NULL, data JSONB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS jobs_document_id ON jobs (document_id);
+-- owner_id가 비어 있으면 모두에게 보이는 글, 있으면 그 사용자가 등록한 출처에서 모은 글이다
+CREATE TABLE IF NOT EXISTS sources (
+    id TEXT PRIMARY KEY, source_type TEXT NOT NULL, org TEXT NOT NULL, url TEXT NOT NULL,
+    title TEXT NOT NULL, category TEXT, published_at TEXT, body TEXT,
+    keywords JSONB NOT NULL DEFAULT '[]', license TEXT NOT NULL, collected_at TEXT NOT NULL,
+    owner_id TEXT
+);
+CREATE INDEX IF NOT EXISTS sources_collected_at ON sources (collected_at DESC);
+CREATE TABLE IF NOT EXISTS user_feeds (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL,
+    url TEXT NOT NULL, check_time TEXT NOT NULL, checked_at TEXT,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE, created_at TEXT NOT NULL, UNIQUE (user_id, url)
+);
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE checks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_feeds ENABLE ROW LEVEL SECURITY;
 """
 
 
@@ -42,21 +57,22 @@ def new_id(prefix: str) -> str:
 
 
 class Store:
-    def __init__(self, url: str):
+    def __init__(self, url: str, recover_jobs: bool = True):
         # 풀이 연결을 스레드마다 나눠 주므로 BackgroundTasks에서 불러도 안전하다
         self._pool = ConnectionPool(
             url, min_size=1, max_size=4, check=ConnectionPool.check_connection, open=True
         )
         with self._pool.connection() as db:
             db.execute(SCHEMA)
-            # 이전 프로세스에서 돌던 작업은 이어서 실행할 수 없다
-            db.execute(
-                """UPDATE jobs SET data = data || jsonb_build_object(
-                       'status', 'failed',
-                       'error', jsonb_build_object(
-                           'type', 'ServerRestarted', 'stage', data->'stage'))
-                   WHERE data->>'status' IN ('queued', 'running')"""
-            )
+            # 이전 프로세스의 작업은 이어서 못 돌린다. 서버와 함께 도는 수집기는 건너뛴다
+            if recover_jobs:
+                db.execute(
+                    """UPDATE jobs SET data = data || jsonb_build_object(
+                           'status', 'failed',
+                           'error', jsonb_build_object(
+                               'type', 'ServerRestarted', 'stage', data->'stage'))
+                       WHERE data->>'status' IN ('queued', 'running')"""
+                )
 
     def close(self) -> None:
         self._pool.close()
@@ -162,3 +178,100 @@ class Store:
             "SELECT data FROM checks WHERE card_id=%s ORDER BY card_version DESC LIMIT 1",
             (db_id,),
         )
+
+    # sources: 수집한 글
+    def save_sources(self, rows: list[dict]) -> int:
+        """이미 모은 글(같은 id)은 건너뛰고 새로 넣은 개수를 돌려준다."""
+        cols = SOURCE_COLS
+        with self._pool.connection() as db:
+            cur = db.cursor()
+            added = 0
+            for r in rows:
+                cur.execute(
+                    f"INSERT INTO sources ({', '.join(cols)})"
+                    f" VALUES ({', '.join(['%s'] * len(cols))}) ON CONFLICT (id) DO NOTHING",
+                    [Jsonb(r[c]) if c == "keywords" else r.get(c) for c in cols],
+                )
+                added += cur.rowcount
+        return added
+
+    def list_sources(
+        self, user_id: str, source_type: str | None, keyword: str | None, limit: int
+    ) -> list[dict]:
+        sql = f"SELECT {', '.join(SOURCE_COLS)} FROM sources"
+        sql += " WHERE (owner_id IS NULL OR owner_id=%s)"
+        params: list = [user_id]
+        if source_type:
+            sql += " AND source_type=%s"
+            params.append(source_type)
+        if keyword:
+            sql += " AND keywords ? %s"
+            params.append(keyword)
+        sql += " ORDER BY collected_at DESC, published_at DESC NULLS LAST LIMIT %s"
+        params.append(limit)
+        with self._pool.connection() as db:
+            rows = db.execute(sql, params).fetchall()
+        return [dict(zip(SOURCE_COLS, r, strict=True)) for r in rows]
+
+    def source_counts(self, user_id: str, today: str, week: str) -> dict:
+        """today·week는 그 시각 이후에 모은 글을 센다. 마지막 수집 시각도 함께 준다."""
+        with self._pool.connection() as db:
+            row = db.execute(
+                """SELECT count(*) FILTER (WHERE collected_at >= %s),
+                          count(*) FILTER (WHERE collected_at >= %s), max(collected_at)
+                   FROM sources WHERE owner_id IS NULL OR owner_id=%s""",
+                (today, week, user_id),
+            ).fetchone()
+        return {"today_count": row[0], "week_count": row[1], "last_collected_at": row[2]}
+
+    # user_feeds: 사용자가 등록한 출처
+    def add_feed(self, feed: dict) -> dict | None:
+        """같은 사용자가 같은 주소를 이미 등록했으면 None."""
+        with self._pool.connection() as db:
+            row = db.execute(
+                f"""INSERT INTO user_feeds ({", ".join(FEED_COLS)})
+                    VALUES ({", ".join(["%s"] * len(FEED_COLS))})
+                    ON CONFLICT (user_id, url) DO NOTHING RETURNING id""",
+                [feed.get(c) for c in FEED_COLS],
+            ).fetchone()
+        return feed if row else None
+
+    def list_feeds(self, user_id: str | None = None) -> list[dict]:
+        """user_id가 없으면 켜진 출처 전체(수집기용)."""
+        where, params = ("user_id=%s", (user_id,)) if user_id else ("enabled", ())
+        with self._pool.connection() as db:
+            rows = db.execute(
+                f"SELECT {', '.join(FEED_COLS)} FROM user_feeds WHERE {where} ORDER BY created_at",
+                params,
+            ).fetchall()
+        return [dict(zip(FEED_COLS, r, strict=True)) for r in rows]
+
+    def mark_feed_checked(self, feed_id: str) -> None:
+        self._write("UPDATE user_feeds SET checked_at=%s WHERE id=%s", (now(), feed_id))
+
+
+SOURCE_COLS = (
+    "id",
+    "source_type",
+    "org",
+    "url",
+    "title",
+    "category",
+    "published_at",
+    "body",
+    "keywords",
+    "license",
+    "collected_at",
+    "owner_id",
+)
+FEED_COLS = (
+    "id",
+    "user_id",
+    "name",
+    "kind",
+    "url",
+    "check_time",
+    "checked_at",
+    "enabled",
+    "created_at",
+)

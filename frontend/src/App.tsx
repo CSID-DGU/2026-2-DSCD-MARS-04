@@ -16,12 +16,17 @@ import GroupsView from './views/GroupsView'
 import InputView from './views/InputView'
 import MyPage from './views/MyPage'
 import Landing from './views/Landing'
+import MaterialsView from './views/MaterialsView'
 import PreviewView from './views/PreviewView'
 import './styles/app.css'
 import './styles/workspace.css'
+import './styles/extend.css'
 
 const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
 const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
+// 헤더 '소재 찾기' 메뉴로 여는 화면. 'work'는 기존 제작 단계 화면
+type Page = 'work' | 'materials'
+const PAGES: [Page, IconName, string][] = [['materials', 'doc', '오늘의 소재']]
 
 export default function App() {
   const wf = useWorkflow()
@@ -33,6 +38,8 @@ export default function App() {
   const [guide, setGuide] = useState(false)
   // 내 카드뉴스 화면. resume: 작업 화면에서 왔으면 '하던 작업으로 돌아가기', 랜딩에서 왔으면 '새 카드뉴스 만들기'
   const [me, setMe] = useState<{ resume: boolean } | null>(null)
+  const [xpage, setXpage] = useState<Page>('work')
+  const [keyword, setKeyword] = useState<string | null>(null)
   const authOn = !!supabase && wf.mode === 'http'
   const needLogin = authOn && !session
 
@@ -96,7 +103,18 @@ export default function App() {
     return () => document.removeEventListener('keydown', h)
   }, [wf])
 
+  useEffect(() => {
+    document.body.classList.toggle('xpage', xpage !== 'work')
+    window.scrollTo(0, 0)
+  }, [xpage])
+  const back = () => setXpage('work')
+  const openPage = (p: Page) => {
+    setMe(null)
+    setXpage(p)
+  }
+
   const startGuide = () => {
+    setXpage('work')
     if (wf.step !== 0) wf.go(0)
     setGuide(true)
   }
@@ -110,8 +128,8 @@ export default function App() {
   const skeletonCount = (kind: BusyKind) =>
     Math.min(10, kind === 'analysis' ? 5 : kind === 'generation' ? wf.selected.size + 2 : wf.cards.length || 5)
 
-  const views = [InputView, GroupsView, EditView, CheckView, PreviewView, DownloadView]
-  const View = views[wf.step]
+  const views = [GroupsView, EditView, CheckView, PreviewView, DownloadView]
+  const View = views[wf.step - 1]
   const canShow = wf.step === 0 || (wf.document && (wf.step === 1 || wf.cards.length))
 
   return (
@@ -141,6 +159,19 @@ export default function App() {
             </nav>
           ) : null}
           <div className="header-actions">
+            {onLanding ? null : (
+              <nav className="xnav" aria-label="소재 찾기">
+                {PAGES.map(([p, icon, label]) => {
+                  const on = !page && xpage === p
+                  return (
+                    <button key={p} className={on ? 'on' : ''} aria-label={label} aria-current={on ? 'page' : undefined} disabled={!!wf.busy} onClick={() => openPage(p)}>
+                      <Icon name={icon} />
+                      <span>{label}</span>
+                    </button>
+                  )
+                })}
+              </nav>
+            )}
             {onLanding || page ? null : (
               <button className="btn small" onClick={startGuide} disabled={!!wf.busy}>
                 <Icon name="help" />
@@ -216,10 +247,12 @@ export default function App() {
           />
         ) : wf.busy ? (
           <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
-        ) : canShow ? (
-          <View wf={wf} />
+        ) : xpage === 'materials' ? (
+          <MaterialsView wf={wf} keyword={keyword} setKeyword={setKeyword} onBack={back} />
+        ) : wf.step === 0 || !canShow ? (
+          <InputView wf={wf} onMore={() => setXpage('materials')} />
         ) : (
-          <InputView wf={wf} />
+          <View wf={wf} />
         )}
       </main>
       {onLanding || page ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}

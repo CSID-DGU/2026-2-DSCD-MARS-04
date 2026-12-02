@@ -1,8 +1,9 @@
 /** 백엔드 없이 샘플 데이터로 동작하는 모의 API. 동작·지연·응답 형태를 실서버와 맞춘다. */
+import { DEMO_FEEDS, DEMO_MATERIALS } from '../data/materials'
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type MyDocument, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type FeedList, type MyDocument, type SourceOption, type StartedJob } from './types'
 
 const DELAY = { analysis: 5000, generation: 9000, check: 5000 }
 const STAGES: Record<Job['kind'], string[]> = {
@@ -60,6 +61,7 @@ function numberRule(card: Card, source: string): CheckResult {
 
 export function createMockApi(): CardSyncApi {
   const docs = new Map<string, State>()
+  const feeds: FeedList = clone(DEMO_FEEDS)
   const jobs = new Map<string, Job>()
 
   function state(id: string): State {
@@ -110,6 +112,22 @@ export function createMockApi(): CardSyncApi {
       if (!s) throw new ApiError(422, '샘플 모드에서는 최근 정책브리핑 목록의 기사만 가져올 수 있어요.')
       const text = s.document.sentences.map((x) => x.text).join('\n')
       return { source_url: s.document.source.source_url ?? url, source_name: '대한민국 정책브리핑', title: s.document.source.title ?? '', text, published: s.document.source.date ?? null, char_count: text.length }
+    },
+    materials: async (q) => {
+      const items = DEMO_MATERIALS.filter((m) => (!q?.type || m.source_type === q.type) && (!q?.keyword || m.keywords.includes(q.keyword)))
+      const today = new Date().setHours(0, 0, 0, 0)
+      return { items: clone(items), today_count: DEMO_MATERIALS.filter((m) => new Date(m.collected_at).getTime() >= today).length, week_count: 126, last_collected_at: DEMO_MATERIALS[0].collected_at }
+    },
+    feeds: async () => clone(feeds),
+    addFeed: async (body) => {
+      const name = body.name.trim()
+      const url = body.url.trim()
+      if (!name) throw new ApiError(400, '출처 이름을 적어 주세요.')
+      if (!/^https?:\/\/\S+\.\S+/i.test(url)) throw new ApiError(400, '주소는 http:// 또는 https://로 시작해야 해요.')
+      if (feeds.mine.some((f) => f.url === url)) throw new ApiError(409, '이미 등록한 주소예요.')
+      const feed = { id: `feed-${feeds.mine.length + 1}`, name, url, kind: '공지문' as const, check_time: body.check_time, checked_at: null, enabled: true }
+      feeds.mine.push(feed)
+      return clone(feed)
     },
     createDocument: async (body: DocumentIn) => {
       const text = body.text.trim()

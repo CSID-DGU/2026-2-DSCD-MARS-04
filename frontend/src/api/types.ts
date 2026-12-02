@@ -27,6 +27,48 @@ export interface ExtractedSource {
   char_count: number
 }
 
+export const SOURCE_TYPES = ['보도자료', '공고문', '안내문', '공지문', '뉴스'] as const
+export type SourceType = (typeof SOURCE_TYPES)[number]
+
+/** 예약 실행이 모아 둔 글 하나 (오늘의 소재). 뉴스는 body 없이 링크만 온다 */
+export interface Material {
+  id: string
+  source_type: SourceType
+  org: string
+  url: string
+  title: string
+  category: string | null
+  published_at: string | null
+  body: string | null
+  keywords: string[]
+  license: string
+  collected_at: string
+}
+
+export interface MaterialList {
+  items: Material[]
+  today_count: number
+  week_count: number
+  last_collected_at: string | null
+}
+
+export type CheckTime = 'both' | 'am' | 'pm'
+
+export interface Feed {
+  id: string
+  name: string
+  kind: SourceType
+  url: string
+  check_time: CheckTime
+  checked_at: string | null
+  enabled: boolean
+}
+
+export interface FeedList {
+  builtin: { name: string; kind: SourceType }[]
+  mine: Feed[]
+}
+
 export interface StartedJob {
   document_id: string
   job_id: string
@@ -83,6 +125,10 @@ export interface CardSyncApi {
   sourceText(key: string): Promise<DocumentIn | null>
   /** 정책브리핑 기사 주소에서 제목·본문을 가져온다 (베타, 정책브리핑만 지원) */
   extractSource(url: string): Promise<ExtractedSource>
+  /** 오늘의 소재: 모은 글 목록 (종류·키워드로 거르기) */
+  materials(q?: { type?: SourceType; keyword?: string }): Promise<MaterialList>
+  feeds(): Promise<FeedList>
+  addFeed(body: { name: string; url: string; check_time: CheckTime }): Promise<Feed>
   createDocument(body: DocumentIn): Promise<StartedJob>
   getJob(jobId: string): Promise<Job>
   getDocument(documentId: string): Promise<Document>

@@ -21,7 +21,7 @@ def store():
     if url == os.environ.get("DATABASE_URL") or "supabase" in url:
         pytest.fail("TEST_DATABASE_URL이 운영 DB를 가리킵니다.")
     with psycopg.connect(url) as db:
-        db.execute("DROP TABLE IF EXISTS documents, cards, checks, jobs")
+        db.execute("DROP TABLE IF EXISTS documents, cards, checks, jobs, sources, user_feeds")
     s = Store(url)
     yield s
     s.close()
