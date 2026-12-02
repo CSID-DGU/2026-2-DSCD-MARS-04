@@ -2,7 +2,7 @@
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob, type UserStats } from './types'
 
 const DELAY = { analysis: 5000, generation: 9000, check: 5000 }
 const STAGES: Record<Job['kind'], string[]> = {
@@ -56,6 +56,12 @@ function numberRule(card: Card, source: string): CheckResult {
     issues: [],
     by: 'rule',
   }
+}
+
+// 내 검증 기록 데모 수치 (시안 v12 예시 그대로)
+const DEMO_STATS: Omit<UserStats, 'recent'> = {
+  week: { docs: 3, cards: 21, checked: 64, diff: 9, fixed: 8, ai: 5, manual: 3, types: [['조건 누락', 4], ['숫자 변경', 2], ['근거 없음', 2], ['대상 바뀜', 1]] },
+  all: { docs: 12, cards: 84, checked: 251, diff: 31, fixed: 28, ai: 19, manual: 9, types: [['조건 누락', 12], ['숫자 변경', 8], ['근거 없음', 7], ['대상 바뀜', 4]] },
 }
 
 export function createMockApi(): CardSyncApi {
@@ -182,6 +188,28 @@ export function createMockApi(): CardSyncApi {
         }
       })
       return { job_id: job.job_id, card_ids: targets.map((c) => c.card_id) }
+    },
+    // 샘플마다 검사까지 끝난 카드뉴스를 하나씩 만들어 두고 '다시 열기'로 열 수 있게 한다
+    stats: async (): Promise<UserStats> => {
+      const recent = SAMPLES.map((sample, i) => {
+        const id = `demo-${sample.key}`
+        if (!docs.has(id)) {
+          const cards = clone(sample.cards).map((c) => {
+            const check = c.sids.length ? sample.checks[c.card_id] : undefined
+            return check ? { ...c, check: { ...check, card_id: c.card_id, card_version: c.version }, status: check.verdict } : c
+          })
+          docs.set(id, { sample, document: { ...clone(sample.document), document_id: id, status: 'generated' }, cards, selectionVersion: 0, cardsSelectionVersion: 0 })
+        }
+        const cards = state(id).cards
+        return {
+          document_id: id,
+          title: sample.document.source.title ?? '',
+          created_at: new Date(Date.now() - i * 86_400_000).toISOString(),
+          card_count: cards.length,
+          unverified: cards.filter((c) => c.sids.length && c.status !== 'ok').length,
+        }
+      })
+      return { ...clone(DEMO_STATS), recent }
     },
     record: async (id): Promise<ExportRecord> => {
       const s = state(id)

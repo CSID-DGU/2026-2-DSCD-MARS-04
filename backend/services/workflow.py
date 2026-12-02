@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import time
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from pydantic import ValidationError
@@ -25,6 +27,7 @@ from backend.core.store import Store, new_id, now
 from backend.services.pipeline import CARD_CHECKER_NAME, Pipeline
 from data_pipeline.schemas.card import CardGeneration
 
+KST = timezone(timedelta(hours=9))
 SUMMARY_CHECKER_NAME = "summary-consistency(in-agent)"
 LAYOUT_FIELDS = ("title", "category", "body", "items", "left", "right", "cta")
 MAX_TEXT_CHARS = 20_000
@@ -398,6 +401,10 @@ def update_card(store: Store, document_id: str, card_id: str, body: dict, layout
     if expected != card["version"]:
         raise ApiError(409, "다른 곳에서 먼저 수정했습니다. 새로 고친 뒤 다시 시도하세요.")
     edit_source = body.get("edit_source", MANUAL)
+    # 재검사 횟수 정책(edit_source)과 별개로, 통계용으로 문구를 누가 바꿨는지만 남긴다
+    edit_origin = body.get("edit_origin", "manual")
+    if edit_origin not in ("ai", "manual"):
+        raise ApiError(400, "edit_origin은 'ai' 또는 'manual'이어야 합니다.")
     if edit_source not in (AI_REPAIR, MANUAL):
         raise ApiError(400, "edit_source는 'ai_repair' 또는 'manual'이어야 합니다.")
     if edit_source == AI_REPAIR and not can_apply_ai_repair(card.get("ai_recheck_count", 0)):
@@ -428,6 +435,7 @@ def update_card(store: Store, document_id: str, card_id: str, body: dict, layout
         ai_recheck_count=card.get("ai_recheck_count", 0),
         manual_final_check_used=card.get("manual_final_check_used", False),
         pending_edit_source=edit_source,
+        edit_origin=edit_origin,
     )
     store.save_card(card)
     view = card_view(store, card)
@@ -571,6 +579,7 @@ def _card_check(card, fact, completeness, feedback, result, checked_at) -> dict:
             issues.append(
                 {
                     "type": f.get("error_type") or FACT_LABEL[f["status"]],
+                    "status": f["status"],
                     "field_path": f["field_path"],
                     "card_span": f["card_text"],
                     "source_span": f.get("evidence") or "",
@@ -610,6 +619,7 @@ def _card_check(card, fact, completeness, feedback, result, checked_at) -> dict:
         "factuality_status": fact["status"],
         "issues": issues,
         "completeness": cover_issues,
+        "checked_fields": [f["field_path"] for f in fact["fields"]],
         "repair_fields": _repair_fields(card, suggested),
         "feedback": [i for i in feedback if cid in i.get("card_ids", [])],
         "checker": f"{CARD_CHECKER_NAME}/{result.get('model', '')}",
@@ -640,6 +650,101 @@ def _repair_fields(card: dict, suggested: dict[str, str]) -> dict | None:
                 side["value"] = text.strip()
             out[path] = side
     return out or None
+
+
+# ---------------- 내 검증 기록 ----------------
+
+
+def week_start(at: datetime) -> datetime:
+    """한국 시간 월요일 0시."""
+    local = at.astimezone(KST)
+    return (local - timedelta(days=local.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
+
+def user_stats(
+    docs: list[dict], cards: list[dict], checks: list[tuple[str, dict]], since: datetime
+) -> dict:
+    """문구 = 카드의 검사 단위 필드(title, body, items[i] …).
+
+    - 원문과 다르다고 나온 문구: '의미 달라짐'(bad) 판정 검사에서 POSSIBLE_DISTORTION으로 잡힌 문구
+    - 고쳐서 맞춘 문구: 그 문구가 있던 카드의 현재 버전 검사가 '원문과 일치'(ok)인 경우
+    - 이번 주: 이번 주(월요일 0시, 한국 시간)에 만든 문서 기준
+    """
+    history: dict[str, list[dict]] = defaultdict(list)
+    for card_id, check in checks:
+        history[card_id].append(check)
+    by_doc: dict[str, list[dict]] = defaultdict(list)
+    for card in cards:
+        by_doc[card["document_id"]].append(card)
+    made = sorted(
+        (d for d in docs if by_doc[d["document_id"]]),
+        key=lambda d: d.get("created_at") or "",
+        reverse=True,
+    )
+
+    def latest_ok(card: dict) -> bool:
+        hist = history.get(card["db_id"]) or [{}]
+        return hist[-1].get("card_version") == card["version"] and hist[-1].get("verdict") == "ok"
+
+    def summarize(doc_list: list[dict]) -> dict:
+        checked: set = set()
+        types: Counter = Counter()
+        diff = fixed = ai = manual = 0
+        n_cards = 0
+        for d in doc_list:
+            for card in by_doc[d["document_id"]]:
+                n_cards += 1
+                hist = history.get(card["db_id"], [])
+                flagged: dict[str, str] = {}
+                for k in hist:
+                    paths = k.get("checked_fields")
+                    if paths is None:  # 칸이 생기기 전 기록은 문제로 잡힌 문구만 안다
+                        paths = [i.get("field_path") for i in k.get("issues", [])]
+                    checked.update((card["db_id"], p) for p in paths if p)
+                    if k.get("verdict") != "bad":
+                        continue
+                    for i in k.get("issues", []):
+                        p = i.get("field_path")
+                        status = i.get("status", "POSSIBLE_DISTORTION")
+                        if p and status == "POSSIBLE_DISTORTION":
+                            flagged.setdefault(p, i.get("type") or "")
+                diff += len(flagged)
+                types.update(flagged.values())
+                if flagged and latest_ok(card):
+                    fixed += len(flagged)
+                    origin = card.get("edit_origin")
+                    ai += len(flagged) if origin == "ai" else 0
+                    manual += len(flagged) if origin == "manual" else 0
+        return {
+            "docs": len(doc_list),
+            "cards": n_cards,
+            "checked": len(checked),
+            "diff": diff,
+            "fixed": fixed,
+            "ai": ai,
+            "manual": manual,
+            "types": types.most_common(),
+        }
+
+    recent = []
+    for d in made[:5]:
+        cs = by_doc[d["document_id"]]
+        recent.append(
+            {
+                "document_id": d["document_id"],
+                "title": (d.get("source") or {}).get("title") or "제목 없음",
+                "created_at": d.get("created_at"),
+                "card_count": len(cs),
+                "unverified": sum(1 for c in cs if c.get("sids") and not latest_ok(c)),
+                "checked": any(c["db_id"] in history for c in cs),
+            }
+        )
+    week = [
+        d for d in made if d.get("created_at") and datetime.fromisoformat(d["created_at"]) >= since
+    ]
+    return {"week": summarize(week), "all": summarize(made), "recent": recent}
 
 
 # ---------------- 내보내기 ----------------

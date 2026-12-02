@@ -135,6 +135,28 @@ class Store:
             (db_id, check["card_version"], Jsonb(check)),
         )
 
+    # 내 검증 기록: 본인 문서에 딸린 카드·검사만 읽는다
+    def user_rows(self, user_id: str) -> tuple[list[dict], list[dict], list[tuple[str, dict]]]:
+        with self._pool.connection() as db:
+            docs = db.execute(
+                """SELECT jsonb_build_object('document_id', id, 'source', data->'source',
+                       'created_at', data->'created_at')
+                   FROM documents WHERE user_id=%s""",
+                (user_id,),
+            ).fetchall()
+            cards = db.execute(
+                """SELECT c.data FROM cards c JOIN documents d ON d.id = c.document_id
+                   WHERE d.user_id=%s ORDER BY c.document_id, c.ord""",
+                (user_id,),
+            ).fetchall()
+            checks = db.execute(
+                """SELECT k.card_id, k.data FROM checks k
+                   JOIN cards c ON c.id = k.card_id JOIN documents d ON d.id = c.document_id
+                   WHERE d.user_id=%s ORDER BY k.card_id, k.card_version""",
+                (user_id,),
+            ).fetchall()
+        return [r[0] for r in docs], [r[0] for r in cards], [(r[0], r[1]) for r in checks]
+
     def latest_check(self, db_id: str) -> dict | None:
         return self._one(
             "SELECT data FROM checks WHERE card_id=%s ORDER BY card_version DESC LIMIT 1",
