@@ -384,8 +384,6 @@ flowchart LR
 
 ### 6.3 주요 화면
 
-<!-- TODO: 화면 캡처를 docs/images/readme/ 에 넣고 경로를 맞춘다 -->
-
 #### 1) 원문 입력
 
 <img src="docs/images/readme/01-input.png" alt="원문 입력" width="760" />
@@ -404,7 +402,9 @@ flowchart LR
 
 #### 5) 미리보기, 저장
 
-<img src="docs/images/readme/05-download.png" alt="미리보기, 저장" width="760" />
+<img src="docs/images/readme/05-preview.png" alt="미리보기" width="760" />
+
+<img src="docs/images/readme/05-download.png" alt="저장" width="760" />
 
 ---
 
