@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type SourceOption, type UserStats } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -38,13 +38,16 @@ export interface Workflow {
   selectAll: () => void
   selectNone: () => void
   generate: () => Promise<void>
-  editCard: (cardId: string, fields: Partial<CardFields>) => Promise<void>
+  editCard: (cardId: string, fields: Partial<CardFields>, origin?: EditOrigin) => Promise<void>
   setCardImage: (cardId: string, image: Card['image']) => void
   applyRepair: (cardId: string) => Promise<void>
   inspect: (cardIds?: string[]) => Promise<void>
   simulateCheckFailure: () => void
   record: () => Promise<ExportRecord>
   reset: () => void
+  stats: () => Promise<UserStats>
+  /** 저장된 카드뉴스를 불러와 카드 단계(검사한 적 있으면 맞춰 보기)로 연다 */
+  open: (documentId: string) => Promise<void>
 }
 
 export function useWorkflow(): Workflow {
@@ -158,12 +161,12 @@ export function useWorkflow(): Workflow {
     )
   }
 
-  const editCard = async (cardId: string, fields: Partial<CardFields>) => {
+  const editCard = async (cardId: string, fields: Partial<CardFields>, origin?: EditOrigin) => {
     if (!document) return
     const card = cards.find((c) => c.card_id === cardId)
     if (!card) return
     try {
-      const updated = await api().patchCard(document.document_id, cardId, card.version, fields)
+      const updated = await api().patchCard(document.document_id, cardId, card.version, fields, origin)
       setCards((cs) => cs.map((c) => (c.card_id === cardId ? { ...c, ...updated, image: c.image, repair: c.repair } : c)))
     } catch (e) {
       fail(e)
@@ -177,7 +180,7 @@ export function useWorkflow(): Workflow {
   const applyRepair = async (cardId: string) => {
     const card = cards.find((c) => c.card_id === cardId)
     if (!card?.repair) return
-    await editCard(cardId, card.repair.fields)
+    await editCard(cardId, card.repair.fields, 'ai')
   }
 
   const inspect = async (cardIds?: string[]) => {
@@ -215,6 +218,22 @@ export function useWorkflow(): Workflow {
     setReader(0)
     setCheckFailed(false)
     setError(null)
+  }
+
+  const open = async (documentId: string) => {
+    const doc = await api().getDocument(documentId)
+    const list = await api().listCards(documentId)
+    const n: Step = !list.length ? 1 : list.some((c) => c.check) ? 3 : 2
+    setDocument(doc)
+    setSelected(new Set(doc.required_group_ids))
+    setCards(list)
+    setCurrent(0)
+    setReader(0)
+    setCheckFailed(false)
+    setError(null)
+    setMaxStep(n)
+    setStep(n)
+    window.scrollTo(0, 0)
   }
 
   const toggleGroup = (id: string) =>
@@ -259,6 +278,8 @@ export function useWorkflow(): Workflow {
       simulateCheckFailure,
       record,
       reset,
+      stats: () => api().stats(),
+      open,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ready, fallback, step, maxStep, busy, error, sources, document, selected, cards, current, reader, checkFailed],

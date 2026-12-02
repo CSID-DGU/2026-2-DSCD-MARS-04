@@ -1,7 +1,7 @@
 /** FastAPI 백엔드(/api/v1) 클라이언트. 응답 형식은 {code, message, data}. */
 import { supabase } from '../lib/supabase'
 import type { Card, CardFields, Document, ExportRecord, Job } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type EditOrigin, type UserStats, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
 
 interface Envelope<T> {
   code: number
@@ -77,17 +77,18 @@ export function createHttpApi(base: string): CardSyncApi {
     createCards: (id, overwrite) =>
       call<StartedJob>(`/documents/${id}/cards?overwrite=${overwrite}`, { method: 'POST' }),
     listCards: async (id) => (await call<{ cards: Card[] }>(`/documents/${id}/cards`)).cards.map(normalizeCard),
-    patchCard: async (id, cardId, expectedVersion, fields: Partial<CardFields>) =>
+    patchCard: async (id, cardId, expectedVersion, fields: Partial<CardFields>, origin?: EditOrigin) =>
       normalizeCard(
         (
           await call<{ card: Card }>(`/documents/${id}/cards/${cardId}`, {
             method: 'PATCH',
-            body: JSON.stringify({ expected_version: expectedVersion, ...fields }),
+            body: JSON.stringify({ expected_version: expectedVersion, ...fields, edit_origin: origin }),
           })
         ).card,
       ),
     createChecks: (id, cardIds) =>
       call(`/documents/${id}/checks`, { method: 'POST', body: JSON.stringify(cardIds ? { card_ids: cardIds } : {}) }),
+    stats: () => call<UserStats>('/me/stats'),
     record: async (id) => {
       const r = await call<ExportRecord>(`/documents/${id}/record`)
       return { ...r, cards: r.cards.map(normalizeCard) }

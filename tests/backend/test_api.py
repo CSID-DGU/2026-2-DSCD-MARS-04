@@ -725,3 +725,39 @@ def test_dev_user_only_with_local_db(monkeypatch):
     with pytest.raises(ApiError) as err:
         auth.current_user(None)
     assert err.value.code == 401
+
+
+def test_my_stats_counts_fixed_phrases_and_edit_origin(make_client):
+    client, _ = make_client()
+    doc_id = generated(client)
+    url = f"{BASE}/documents/{doc_id}/cards/C2"
+    client.patch(url, json={"expected_version": 1, "body": "매월 999만 원을 줍니다."})
+    client.post(f"{BASE}/documents/{doc_id}/checks")  # C2 다름, C3 일치
+    fix = {"expected_version": 2, "body": "매월 10만 원을 저축합니다.", "edit_origin": "ai"}
+    client.patch(url, json=fix)
+    client.post(f"{BASE}/documents/{doc_id}/checks", json={"card_ids": ["C2"]})  # C2 일치
+
+    data = client.get(f"{BASE}/me/stats").json()["data"]
+    for period in ("week", "all"):
+        assert data[period] == {
+            "docs": 1,
+            "cards": 4,
+            "checked": 2,
+            "diff": 1,
+            "fixed": 1,
+            "ai": 1,
+            "manual": 0,
+            "types": [["수치 변경", 1]],
+        }
+    assert data["recent"][0]["document_id"] == doc_id
+    assert data["recent"][0]["card_count"] == 4 and data["recent"][0]["unverified"] == 0
+    bad = {"expected_version": 3, "title": "x", "edit_origin": "bot"}
+    assert client.patch(url, json=bad).status_code == 400
+
+
+def test_my_stats_only_own_documents(make_client):
+    client, _ = make_client()
+    generated(client)
+    client.app.dependency_overrides[current_user] = lambda: "someone-else"
+    data = client.get(f"{BASE}/me/stats").json()["data"]
+    assert data["all"]["docs"] == 0 and data["recent"] == []

@@ -6,6 +6,7 @@ import { sourceLabel } from './components/card/util'
 import Guide, { guideSeen } from './components/common/Guide'
 import Icon, { type IconName } from './components/common/Icon'
 import Loading from './components/common/Loading'
+import ProfileMenu, { type Profile } from './components/common/ProfileMenu'
 import { signIn, supabase } from './lib/supabase'
 import { STEP_NAMES, useWorkflow, type BusyKind, type Step } from './hooks/useWorkflow'
 import CheckView from './views/CheckView'
@@ -13,12 +14,14 @@ import DownloadView from './views/DownloadView'
 import EditView from './views/EditView'
 import GroupsView from './views/GroupsView'
 import InputView from './views/InputView'
+import MyPage from './views/MyPage'
 import Landing from './views/Landing'
 import PreviewView from './views/PreviewView'
 import './styles/app.css'
 import './styles/workspace.css'
 
 const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
+const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
 
 export default function App() {
   const wf = useWorkflow()
@@ -28,6 +31,8 @@ export default function App() {
   const [expired, setExpired] = useState(false)
   const loggingOut = useRef(false)
   const [guide, setGuide] = useState(false)
+  // 내 검증 기록 화면. resume: 작업 화면에서 왔으면 '하던 작업으로 돌아가기', 랜딩에서 왔으면 '새 카드뉴스 만들기'
+  const [me, setMe] = useState<{ resume: boolean } | null>(null)
   const authOn = !!supabase && wf.mode === 'http'
   const needLogin = authOn && !session
 
@@ -57,6 +62,22 @@ export default function App() {
 
   // 세션이 끊기면(로그아웃·401) 작업 화면 대신 랜딩을 보여준다
   const onLanding = landing || needLogin
+  const meta = session?.user.user_metadata ?? {}
+  const user: Profile | null =
+    authOn && session
+      ? { name: meta.full_name ?? meta.name ?? session.user.email ?? '', email: session.user.email ?? '', avatar: meta.avatar_url ?? meta.picture }
+      : wf.mode === 'mock' && !onLanding
+        ? DEMO_USER
+        : null
+  const openMe = () => {
+    setMe({ resume: !onLanding })
+    setLanding(false)
+  }
+  const goLanding = () => {
+    setMe(null)
+    setLanding(true)
+  }
+  const page = me && !onLanding ? me : null
   useEffect(() => {
     document.body.classList.toggle('on-landing', onLanding)
     window.scrollTo(0, 0)
@@ -104,7 +125,7 @@ export default function App() {
             aria-label="CardSync 랜딩으로"
             onClick={(e) => {
               e.preventDefault()
-              setLanding(true)
+              goLanding()
             }}
           >
             <img src="/logo.svg" alt="" />
@@ -120,24 +141,22 @@ export default function App() {
             </nav>
           ) : null}
           <div className="header-actions">
-            {onLanding ? null : (
+            {onLanding || page ? null : (
               <button className="btn small" onClick={startGuide} disabled={!!wf.busy}>
                 <Icon name="help" />
                 사용법
               </button>
             )}
             {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
-            {authOn && session ? (
+            {user ? (
               <>
-                <span className="user small muted">{session.user.user_metadata.name ?? session.user.email}</span>
-                <button className={onLanding ? 'header-cta' : 'btn small'} onClick={logout}>
-                  로그아웃
-                </button>
                 {onLanding ? null : (
-                  <button className="btn small" onClick={() => setLanding(true)}>
+                  <button className="btn small" onClick={goLanding}>
                     처음으로
                   </button>
                 )}
+                {/* 데모(샘플 모드)는 로그인이 없어 로그아웃이 랜딩으로 돌아가기다 */}
+                <ProfileMenu user={user} onMe={openMe} onLogout={authOn ? logout : goLanding} />
               </>
             ) : onLanding ? (
               <button className="landing-start" onClick={start}>
@@ -154,13 +173,13 @@ export default function App() {
                 <span>Sign in with Google</span>
               </button>
             ) : (
-              <button className="btn small" onClick={() => setLanding(true)}>
+              <button className="btn small" onClick={goLanding}>
                 처음으로
               </button>
             )}
           </div>
         </div>
-        <nav className="wsteps" id="steps" aria-label="제작 단계">
+        <nav className="wsteps" id="steps" aria-label="제작 단계" hidden={!!page}>
           {STEP_NAMES.map((name, i) => {
             const done = i !== wf.step && i <= wf.maxStep
             return (
@@ -188,6 +207,13 @@ export default function App() {
               (wf.error ?? '준비 중…')
             )}
           </p>
+        ) : page && user ? (
+          <MyPage
+            wf={wf}
+            user={user}
+            resume={page.resume}
+            onClose={() => setMe(null)}
+          />
         ) : wf.busy ? (
           <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
         ) : canShow ? (
@@ -196,7 +222,7 @@ export default function App() {
           <InputView wf={wf} />
         )}
       </main>
-      {onLanding ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}
+      {onLanding || page ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}
     </SourceContext.Provider>
   )
 }
