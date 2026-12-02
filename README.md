@@ -52,6 +52,10 @@
   </tr>
 </table>
 
+<p align="center">
+  <img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장" width="70%" />
+</p>
+
 ---
 
 ## 목차
