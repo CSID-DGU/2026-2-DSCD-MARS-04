@@ -42,19 +42,6 @@
   <img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장" width="70%" />
 </p>
 
-### 서비스 기능 소개
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/readme/feature-1.jpg" alt="원문 자동 정리: 원문을 붙여넣으면 문장마다 번호를 붙이고 비슷한 내용끼리 정보 묶음으로 나눔" /></td>
-    <td width="50%"><img src="docs/images/readme/feature-2.jpg" alt="카드뉴스 생성: 고른 정보 묶음의 문장만으로 카드를 만들고 카드마다 근거 원문 문장을 붙임" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" /></td>
-    <td width="50%"><img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" /></td>
-  </tr>
-</table>
-
 ---
 
 ## 목차
@@ -73,7 +60,7 @@
 - [6. 시스템 구현](#6-시스템-구현)
   - [6.1 아키텍처](#61-아키텍처)
   - [6.2 기술 스택](#62-기술-스택)
-  - [6.3 주요 화면](#63-주요-화면)
+  - [6.3 주요 기능](#63-주요-기능)
 - [7. 실행 방법](#7-실행-방법)
 - [8. 디렉토리 구조](#8-디렉토리-구조)
 - [9. 팀 소개](#9-팀-소개)
@@ -218,29 +205,18 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 | Infra | ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![Caddy](https://img.shields.io/badge/Caddy-2-1F88C0?logo=caddy&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?logo=vercel&logoColor=white) | 백엔드 컨테이너 운영과 HTTPS, 프론트엔드 배포 |
 | Evaluation, CI | ![promptfoo](https://img.shields.io/badge/promptfoo-0.125-FF6F00) ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-lint-D7FF64?logo=ruff&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white) | 판정 회귀 테스트, 단위 테스트, 린트, 자동 배포 |
 
-### 6.3 주요 화면
+### 6.3 주요 기능
 
-#### 1) 원문 입력
-
-<img src="docs/images/readme/01-input.png" alt="원문 입력" width="760" />
-
-#### 2) 정보 묶음 선택
-
-<img src="docs/images/readme/02-groups.png" alt="정보 묶음 선택" width="760" />
-
-#### 3) 카드 생성, 편집
-
-<img src="docs/images/readme/03-edit.png" alt="카드 생성, 편집" width="760" />
-
-#### 4) 검수
-
-<img src="docs/images/readme/04-check.png" alt="검수" width="760" />
-
-#### 5) 미리보기, 저장
-
-<img src="docs/images/readme/05-preview.png" alt="미리보기" width="760" />
-
-<img src="docs/images/readme/05-download.png" alt="저장" width="760" />
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/feature-1.jpg" alt="원문 자동 정리: 원문을 붙여넣으면 문장마다 번호를 붙이고 비슷한 내용끼리 정보 묶음으로 나눔" /></td>
+    <td width="50%"><img src="docs/images/readme/feature-2.jpg" alt="카드뉴스 생성: 고른 정보 묶음의 문장만으로 카드를 만들고 카드마다 근거 원문 문장을 붙임" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" /></td>
+    <td width="50%"><img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" /></td>
+  </tr>
+</table>
 
 ---
 
