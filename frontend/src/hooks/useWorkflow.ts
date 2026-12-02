@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType, type WeeklyTrend } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -42,6 +42,7 @@ export interface Workflow {
   deleteFeed: CardSyncApi['deleteFeed']
   hideSource: CardSyncApi['hideSource']
   startFrom: (m: Material) => void
+  weeklyTrend: () => Promise<WeeklyTrend | null>
   analyze: (body: DocumentIn) => Promise<void>
   toggleGroup: (id: string) => void
   selectAll: () => void
@@ -284,6 +285,7 @@ export function useWorkflow(): Workflow {
       updateFeed: (id, body) => api().updateFeed(id, body),
       deleteFeed: (id) => api().deleteFeed(id),
       hideSource: (name, hidden) => api().hideSource(name, hidden),
+      weeklyTrend: () => api().weeklyTrend(),
       startFrom: (m) => {
         setDraft({ text: m.body ?? '', title: m.title, source_url: m.url, source_name: m.org, license: m.license })
         setError(null)

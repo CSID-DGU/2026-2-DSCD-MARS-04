@@ -1,4 +1,4 @@
-import type { Feed, FeedList, Material, SourceType } from '../api/types'
+import type { Feed, FeedList, Material, SourceType, WeeklyTrend } from '../api/types'
 import { SAMPLES } from './samples'
 
 const LICENSE: Record<SourceType, string> = {
@@ -98,4 +98,29 @@ export function collectedLabel(iso: string): string {
   const days = Math.round((kstDayStart() - kstDayStart(t)) / 864e5)
   const hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
   return `${days === 0 ? '오늘' : days === 1 ? '어제' : `${d.getUTCMonth() + 1}.${d.getUTCDate()}`} ${hm}`
+}
+
+// 시안 v11의 예시 수치 그대로. a는 연령대별 4주 전 대비 증가율(%)
+const KW: [string, number, number, number[], number[]][] = [
+  ['청년 취업', 18, 9, [58, 61, 57, 63, 70, 74, 88, 100], [9, 34, 22, 6, -3, -8]],
+  ['청년 자산형성', 14, 6, [35, 33, 40, 38, 44, 52, 71, 100], [14, 61, 38, 12, 2, -5]],
+  ['기준 중위소득', 12, 10, [70, 72, 68, 75, 80, 77, 92, 100], [-2, 11, 17, 24, 19, 13]],
+  ['주거 지원', 11, 12, [90, 100, 95, 88, 84, 86, 82, 80], [-6, -9, -4, -2, 1, -3]],
+  ['돌봄', 9, 4, [40, 42, 45, 50, 49, 61, 79, 100], [-1, 6, 48, 31, 7, 10]],
+  ['에너지바우처', 8, 3, [20, 24, 31, 38, 52, 66, 85, 100], [3, 8, 21, 44, 67, 82]],
+  ['직업훈련', 7, 8, [80, 84, 90, 100, 92, 88, 85, 83], [-4, -7, -2, 3, -5, -8]],
+  ['문화예술패스', 5, 6, [100, 82, 70, 61, 55, 62, 58, 54], [-18, -12, -3, 2, -1, 0]],
+]
+const PERIODS = ['2026-10-13', '2026-10-20', '2026-10-27', '2026-11-03', '2026-11-10', '2026-11-17', '2026-11-24', '2026-12-01']
+
+export const DEMO_TREND: WeeklyTrend = {
+  computed_at: slot(0),
+  this_week: { start: '2026-12-01', end: '2026-12-07', count: 126 },
+  last_week: { start: '2026-11-24', end: '2026-11-30', count: 118 },
+  top_type: { type: '보도자료', count: 52 },
+  last_collected_at: slot(0),
+  collect_ok: true,
+  keywords: KW.map(([keyword, now, prev]) => ({ keyword, now, prev })),
+  search: Object.fromEntries(KW.map(([k, , , weeks, ages]) => [k, { periods: PERIODS, weeks, ages }])),
+  search_available: true,
 }

@@ -1,5 +1,5 @@
 /** 백엔드 없이 샘플 데이터로 동작하는 모의 API. 동작·지연·응답 형태를 실서버와 맞춘다. */
-import { DEMO_FEEDS, DEMO_MATERIALS, kstDayStart } from '../data/materials'
+import { DEMO_FEEDS, DEMO_MATERIALS, DEMO_TREND, kstDayStart } from '../data/materials'
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
@@ -146,6 +146,7 @@ export function createMockApi(): CardSyncApi {
       if (!src) throw new ApiError(404, '존재하지 않는 출처입니다.')
       src.hidden = hidden
     },
+    weeklyTrend: async () => clone(DEMO_TREND),
     createDocument: async (body: DocumentIn) => {
       const text = body.text.trim()
       if (!text) throw new ApiError(400, '원문이 비어 있습니다.')

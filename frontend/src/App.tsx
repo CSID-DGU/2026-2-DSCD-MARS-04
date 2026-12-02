@@ -17,6 +17,7 @@ import InputView from './views/InputView'
 import MyPage from './views/MyPage'
 import Landing from './views/Landing'
 import MaterialsView from './views/MaterialsView'
+import TrendsView from './views/TrendsView'
 import PreviewView from './views/PreviewView'
 import './styles/app.css'
 import './styles/workspace.css'
@@ -25,8 +26,11 @@ import './styles/extend.css'
 const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
 const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
 // 헤더 '소재 찾기' 메뉴로 여는 화면. 'work'는 기존 제작 단계 화면
-type Page = 'work' | 'materials'
-const PAGES: [Page, IconName, string][] = [['materials', 'doc', '오늘의 소재']]
+type Page = 'work' | 'materials' | 'trends'
+const PAGES: [Page, IconName, string][] = [
+  ['materials', 'doc', '오늘의 소재'],
+  ['trends', 'spark', '이번 주 이슈'],
+]
 
 export default function App() {
   const wf = useWorkflow()
@@ -247,6 +251,15 @@ export default function App() {
           />
         ) : wf.busy ? (
           <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
+        ) : xpage === 'trends' ? (
+          <TrendsView
+            wf={wf}
+            onKeyword={(k) => {
+              setKeyword(k)
+              setXpage('materials')
+            }}
+            onBack={back}
+          />
         ) : xpage === 'materials' ? (
           <MaterialsView wf={wf} keyword={keyword} setKeyword={setKeyword} onBack={back} />
         ) : wf.step === 0 || !canShow ? (

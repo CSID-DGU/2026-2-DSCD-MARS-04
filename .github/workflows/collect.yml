@@ -20,6 +20,8 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       KOREA_KR_API_KEY: ${{ secrets.KOREA_KR_API_KEY }}
+      NAVER_API_HUB_KEY_ID: ${{ secrets.NAVER_API_HUB_KEY_ID }}
+      NAVER_API_HUB_KEY: ${{ secrets.NAVER_API_HUB_KEY }}
     steps:
       - id: secret
         run: |
