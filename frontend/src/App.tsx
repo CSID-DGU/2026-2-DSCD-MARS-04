@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useRef, useState } from 'react'
+import { SERVER_OFF } from './api'
 import { SourceContext } from './components/card/SourceContext'
 import { sourceLabel } from './components/card/util'
 import Icon, { type IconName } from './components/common/Icon'
@@ -157,7 +158,19 @@ export default function App() {
       <Landing onStart={start} />
       <main id="app" className="ws">
         {!wf.ready ? (
-          <p className="muted">{wf.error ?? '준비 중…'}</p>
+          <p className="muted">
+            {wf.error === SERVER_OFF ? (
+              <>
+                서버 비용을 줄이기 위해 지금은 서버를 잠시 꺼 두었어요. 서비스 화면은{' '}
+                <a href="https://youtu.be/MXU3zDVu6kk" target="_blank" rel="noreferrer">
+                  시연 영상
+                </a>
+                에서 확인하실 수 있어요.
+              </>
+            ) : (
+              (wf.error ?? '준비 중…')
+            )}
+          </p>
         ) : wf.busy ? (
           <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
         ) : canShow ? (
