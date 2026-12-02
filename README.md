@@ -200,21 +200,6 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 - **비동기 작업 처리.** 분석, 카드 생성, 검사는 수십 초가 걸리므로, API는 요청을 받으면 202로 먼저 응답하고 작업을 백그라운드에서 실행합니다. 프론트엔드는 `GET /jobs/{job_id}`로 진행 단계를 조회합니다.
 - **배포.** 백엔드는 AWS EC2(서울 리전, t4g.small)에서 Docker Compose로 FastAPI와 Caddy(HTTPS 인증서 자동 발급) 두 컨테이너를 실행합니다. 프론트엔드는 `main` 브랜치에 머지되면 GitHub Actions가 Vercel에 배포합니다.
 
-#### 애플리케이션 구성
-
-<!-- TODO: 애플리케이션 구성도 -->
-<img src="docs/images/readme/app-structure.png" alt="애플리케이션 구성" width="760" />
-
-#### 배포 흐름 (CI/CD)
-
-<!-- TODO: 배포 흐름 아키텍처 이미지 -->
-<img src="docs/images/readme/cicd.png" alt="배포 흐름 (CI/CD)" width="760" />
-
-#### 데이터 흐름 (DFD)
-
-<!-- TODO: 데이터 흐름도 -->
-<img src="docs/images/readme/dfd.png" alt="데이터 흐름 (DFD)" width="760" />
-
 #### ERD / DB 설계 요약
 
 <!-- TODO: ERD 이미지와 주요 테이블 설명 -->
