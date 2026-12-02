@@ -31,7 +31,7 @@ export default function App() {
   const [expired, setExpired] = useState(false)
   const loggingOut = useRef(false)
   const [guide, setGuide] = useState(false)
-  // 내 검증 기록 화면. resume: 작업 화면에서 왔으면 '하던 작업으로 돌아가기', 랜딩에서 왔으면 '새 카드뉴스 만들기'
+  // 내 카드뉴스 화면. resume: 작업 화면에서 왔으면 '하던 작업으로 돌아가기', 랜딩에서 왔으면 '새 카드뉴스 만들기'
   const [me, setMe] = useState<{ resume: boolean } | null>(null)
   const authOn = !!supabase && wf.mode === 'http'
   const needLogin = authOn && !session

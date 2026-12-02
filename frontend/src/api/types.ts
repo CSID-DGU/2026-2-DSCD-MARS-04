@@ -32,33 +32,39 @@ export interface StartedJob {
   job_id: string
 }
 
-/** 내 검증 기록 한 기간(이번 주·전체) 집계. 문구 = 카드의 검사 단위 필드 */
-export interface PeriodStats {
-  docs: number
-  cards: number
-  checked: number
-  diff: number
-  fixed: number
-  ai: number
-  manual: number
-  types: [string, number][]
+export type EditOrigin = 'ai' | 'manual'
+
+/** 문구 = 카드의 검사 단위 필드(title, body, items[i] …) */
+export interface PhraseLeft {
+  card_id: string
+  field_path: string
+  /** 검사기가 붙인 유형 이름 그대로 */
+  type: string
+  text: string
+  at: string | null
 }
 
-export interface RecentDoc {
+export interface PhraseFix {
+  card_id: string
+  field_path: string
+  type: string
+  before: string
+  after: string
+  at: string | null
+  /** 고친 방식 기록이 있을 때만 */
+  origin?: EditOrigin
+}
+
+export interface MyDocument {
   document_id: string
   title: string
   created_at: string | null
   card_count: number
-  unverified: number
+  /** 지금 버전을 아직 검사하지 않은 카드 수 */
+  unchecked: number
+  remaining: PhraseLeft[]
+  fixes: PhraseFix[]
 }
-
-export interface UserStats {
-  week: PeriodStats
-  all: PeriodStats
-  recent: RecentDoc[]
-}
-
-export type EditOrigin = 'ai' | 'manual'
 
 export class ApiError extends Error {
   code: number
@@ -83,12 +89,12 @@ export interface CardSyncApi {
   putSelection(documentId: string, groupIds: string[]): Promise<{ cards_outdated: boolean }>
   createCards(documentId: string, overwrite: boolean): Promise<StartedJob>
   listCards(documentId: string): Promise<Card[]>
-  /** origin: 통계용 수정 출처(AI 제안대로/직접). 재검사 횟수 정책과는 무관하다 */
+  /** origin: 고친 기록용 수정 출처(AI 제안대로/직접). 재검사 횟수 정책과는 무관하다 */
   patchCard(documentId: string, cardId: string, expectedVersion: number, fields: Partial<CardFields>, origin?: EditOrigin): Promise<Card>
   createChecks(documentId: string, cardIds?: string[]): Promise<{ job_id: string; card_ids: string[] }>
   record(documentId: string): Promise<ExportRecord>
-  /** 로그인한 사용자 본인의 검증 기록 집계 */
-  stats(): Promise<UserStats>
+  /** 로그인한 사용자 본인이 최근 만든 카드뉴스와 고친 기록 */
+  myDocuments(): Promise<MyDocument[]>
 }
 
 /**
