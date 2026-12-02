@@ -16,7 +16,7 @@ export default function InputView({ wf }: { wf: Workflow }) {
   const [notice, setNotice] = useState('')
   const [fetchErr, setFetchErr] = useState('')
   const mock = wf.mode === 'mock'
-  // 본문이 비어 있고 주소가 있으면 버튼이 '본문 가져오기'가 된다 (정책브리핑만, 베타)
+  // 본문이 비어 있고 주소가 있으면 버튼이 '본문 가져오기'가 된다 (기사 주소, 베타)
   const willFetch = !mock && !text.trim() && !!url.trim()
 
   const fetchText = async () => {
@@ -60,7 +60,7 @@ export default function InputView({ wf }: { wf: Workflow }) {
       return
     }
     if (!t && u) return fetchText()
-    if (!t) return setErr('원문 본문을 붙여넣거나, 정책브리핑 기사 주소를 넣어 주세요.')
+    if (!t) return setErr('원문 본문을 붙여넣거나, 기사 주소를 넣어 주세요.')
     const name = sourceName.trim() || sourceLabel({ source_url: u || null })
     await wf.analyze({ text: t, title, source_url: u || null, source_name: name === '원문' ? null : name })
   }
@@ -74,13 +74,13 @@ export default function InputView({ wf }: { wf: Workflow }) {
         <div>
           <label className="field" htmlFor="url">
             <span>
-              원문 주소 <small>정책브리핑 기사는 주소만 넣어도 본문을 가져와요 (베타)</small>
+              원문 주소 <small>기사 주소만 넣어도 본문을 가져와요 (베타)</small>
             </span>
             <div className="inrow">
               <input
                 type="url"
                 id="url"
-                placeholder="https://www.korea.kr/news/..."
+                placeholder="https://... 기사 주소"
                 value={url}
                 onChange={(e) => {
                   setUrl(e.target.value)
@@ -116,7 +116,7 @@ export default function InputView({ wf }: { wf: Workflow }) {
                 setText(e.target.value)
                 if (!e.target.value.trim()) setTitle(null)
               }}
-              placeholder="본문을 붙여넣거나, 위에 정책브리핑 주소를 넣고 '본문 가져오기'를 눌러 주세요."
+              placeholder="본문을 붙여넣거나, 위에 기사 주소를 넣고 '본문 가져오기'를 눌러 주세요."
             />
             <small>{text.length.toLocaleString()}자</small>
           </label>
