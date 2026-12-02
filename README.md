@@ -1,9 +1,11 @@
 <div align="center">
+  
 
 # <img src="frontend/public/logo.svg" alt="CardSync 로고" height="40" align="absmiddle" /> CardSync | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
 ![Team MARS 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인](https://img.shields.io/badge/Team%20MARS-2026%EB%85%84%202%ED%95%99%EA%B8%B0%20%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%82%AC%EC%9D%B4%EC%96%B8%EC%8A%A4%20%EC%BA%A1%EC%8A%A4%ED%86%A4%EB%94%94%EC%9E%90%EC%9D%B8-326CE5?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD4nAbcThz+xhH5qBL+7g72bgv/AAD9xhn9xiDcVC/6mQ/hcF/tol35oRfeUir21aOYAAAAEHRSTlMA+ff3EQ8KAaBhZaMVEGufOsqZxgAAAahJREFUeNpV0DFoE1EAgOH/vby7w9TAvZqCWJXykAiFYso5NBAwQrEoEg7s5nKk1FFuKU5VUCi04NRBdCgd6qRDBRE3DzWoCBIQRFI5rpPaLiGR1qR6cchSv/mffhg46oSA5aMAmD5Zi98BB5uIQbAwcf9rF2XNuBJwWL5O52dIeaXYAid0cl6pbcZtdcQ7b0m6D7pzfq8IvfJKLPqysvvJT4hbSPVhDYV0C1v7APwqX4E+8jk3X7XcMViqJwlCyCydJiRwopoiZ3yGtM47q9qcs7xjugQS+FuK4KCanqbjIC8D34BMkiR676Ej/0TQ34SPKQLuRvJFGfZ2vJejCS7kAH9L6zxs62FpehFg557p/GwwpI15Cgisi3Xb2rEt59Tta5dSuAGxKWDf6UUACNT3gsg/WqpP+JCZeyKqb4CRJqvrg3dCA2SiW+9TAM6I7SJkJ7/QH4YYuYjSerRCDfP4xz3Pm7JEsPvZvK1tHEc1c1cv/G5g01ABQduY+QAsYF75wGtjxhZmpysAIWBnjSk4HBK0zXoAg2MA+w3OuocLOzvO/0JCAP4BpVh8t5NRR70AAAAASUVORK5CYII=)
 [![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
+
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
@@ -12,19 +14,23 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4.1%20mini%20%7C%20GPT--6-412991?logo=openai&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white)
+
 ![Docker](https://img.shields.io/badge/Docker-Compose%20%2B%20Caddy-2496ED?logo=docker&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?logo=vercel&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 
-**[cardsync-mars.vercel.app](https://cardsync-mars.vercel.app)**
-
 </div>
 
-> **CardSync**는 뉴스, 정책 브리핑, 지원사업 안내 같은 **원문을 카드뉴스로 요약하는 과정에서 생기는 의미 왜곡을 찾아 고치도록 돕는 웹 서비스**입니다.
+---
 
-- 원문을 문장 단위로 나누고 **LLM(대규모 언어 모델)으로 정보 묶음**을 만든 뒤, 제작자가 고른 묶음과 레이아웃에 맞춰 **카드 문구를 생성**합니다.
-- 생성한 문구는 다시 원문 근거와 비교해 **사실성**(원문과 다른 내용이 있는지)과 **완전성**(빠진 정보가 있는지)을 검사하고, 문제가 있는 문구에는 **근거 문장과 수정안**을 함께 보여 줍니다.
+> **CardSync**는 뉴스, 정책 브리핑, 지원사업 안내 같은 **원문을 카드뉴스로 요약하는 과정에서 생기는 의미 왜곡을 찾아 고치도록 돕는 웹 서비스**입니다.
+> 
+> **[👉🏻 서비스 바로가기](https://cardsync-mars.vercel.app)**
+
+
+원문을 문장 단위로 나누고 **LLM으로 정보 묶음**을 만든 뒤, 제작자가 고른 묶음과 레이아웃에 맞춰 **카드 문구를 생성**합니다.
+생성한 문구는 다시 원문 근거와 비교해 **사실성**(원문과 다른 내용이 있는지)과 **완전성**(빠진 정보가 있는지)을 검사하고, 문제가 있는 문구에는 **근거 문장과 수정안**을 함께 보여 줍니다.
 
 검사기의 성능은 사람이 정답을 표시한 **mFACE의 공개 데이터셋**을 활용해 측정하고, 문구에 일부러 오류를 넣는 **변형 테스트**, 상용 AI 카드뉴스 제작 서비스 **망고보드와의 비교**로 평가합니다.
 
