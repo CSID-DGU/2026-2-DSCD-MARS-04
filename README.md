@@ -3,7 +3,7 @@
 # <img src="frontend/public/logo.svg" alt="CardSync 로고" height="40" align="absmiddle" /> CardSync | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
 ![Team MARS 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인](https://img.shields.io/badge/Team%20MARS-2026%EB%85%84%202%ED%95%99%EA%B8%B0%20%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%82%AC%EC%9D%B4%EC%96%B8%EC%8A%A4%20%EC%BA%A1%EC%8A%A4%ED%86%A4%EB%94%94%EC%9E%90%EC%9D%B8-326CE5?style=for-the-badge)
-[![YouTube Demo Video](https://img.shields.io/badge/YouTube-%EC%8B%9C%EC%97%B0%20%EC%98%81%EC%83%81-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
+[![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
