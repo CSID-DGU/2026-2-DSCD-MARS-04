@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/logo.svg" alt="CardSync 로고" width="120" />
-
-# CardSync (원문 근거 기반 카드뉴스 생성 및 검수 시스템)
+# <img src="frontend/public/logo.svg" alt="CardSync 로고" height="40" align="absmiddle" /> CardSync | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인 MARS팀 (04)
 
