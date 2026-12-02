@@ -140,16 +140,6 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 
 <img src="docs/images/readme/pipeline.png" alt="전체 파이프라인" width="760" />
 
-| 단계 | 모듈 | 기본 모델 |
-| --- | --- | --- |
-| 문장 분리 | `data_pipeline/extraction/llm/sentence_splitter.py` | 규칙 기반 |
-| 정보 묶음 생성 | `ai/analysis/grouper.py` | gpt-4.1-mini |
-| 묶음 요약 | `ai/analysis/summarizer.py` | gpt-6-luna |
-| 레이아웃 선택 | `ai/generation/layout_selector.py` | gpt-4.1-mini |
-| 카드 문구 생성 | `ai/generation/card_generator.py` | gpt-4.1-mini |
-| 사실성 검사 | `ai/verification/factuality/llm` | gpt-6-sol |
-| 완전성 검사 | `ai/verification/completeness/llm` | gpt-6-luna |
-
 ### 4.2 정보 추출 및 묶음 분석
 
 - 원문 문장을 의미가 이어지는 묶음으로 나눕니다. 묶음은 이후 카드 한 장 또는 두 장의 단위가 됩니다.
@@ -305,7 +295,7 @@ VITE_API_MODE=mock npm run dev
 
 | 문서 | 내용 |
 | --- | --- |
-| [docs/experiments.md](docs/experiments.md) | 평가용 정답 데이터, 실험 설계, 결과, 오류 분석 |
+| [docs/experiments.md](docs/experiments.md) | 단계별 모듈과 기본 모델, 평가용 정답 데이터, 실험 설계, 결과, 오류 분석 |
 | [docs/setup.md](docs/setup.md) | 환경 변수, 서비스 실행, 서버 배포, 실험 재현 |
 | [docs/api.md](docs/api.md) | API 명세 |
 | [docs/contributing.md](docs/contributing.md) | 브랜치 전략, 커밋과 PR 규칙, CI |
