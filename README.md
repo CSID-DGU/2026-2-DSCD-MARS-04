@@ -148,6 +148,14 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 
 ## 5. 주요 결과
 
+| 실험 | 결과 | 조건 |
+| --- | --- | --- |
+| 요약 검증기 |  | mFACE 698행 (다수결), gpt-6-luna, temperature 0 |
+| 카드 사실성 검사기 |  | mFACE 700행, temperature 0 |
+| 망고보드 비교 |  | 기사 2건 중간 점검 값, AI 판정 3회 평균, CardSync는 구조 변경 + 생성 모델 gpt-6-sol |
+
+실험 설계, 전체 결과, 오류 분석은 [docs/experiments.md](docs/experiments.md)에 있습니다.
+
 ---
 
 ## 6. 시스템 구현
