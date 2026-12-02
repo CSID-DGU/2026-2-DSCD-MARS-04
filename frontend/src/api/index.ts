@@ -18,7 +18,7 @@ export async function resolveApi(): Promise<{ api: CardSyncApi; fallback: boolea
     await http.health()
     return { api: http, fallback: false }
   } catch {
-    if (MODE === 'http') throw new Error(`백엔드(${BASE})에 연결할 수 없어요.`)
+    if (MODE === 'http') throw new Error('서버 비용을 줄이기 위해 지금은 서버를 잠시 꺼 두었어요. 서비스 화면은 시연 영상에서 확인하실 수 있어요.')
     return { api: createMockApi(), fallback: true }
   }
 }
