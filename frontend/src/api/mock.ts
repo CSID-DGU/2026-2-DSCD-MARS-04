@@ -4,7 +4,7 @@ import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from 
 import { CARD_FIELD_KEYS } from '../types/domain'
 import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
 
-const DELAY = { analysis: 2000, generation: 4000, check: 3000 }
+const DELAY = { analysis: 5000, generation: 9000, check: 5000 }
 const STAGES: Record<Job['kind'], string[]> = {
   analysis: ['split', 'analysis', 'titles'],
   generation: ['cards', 'images', 'layout'],
@@ -174,6 +174,11 @@ export function createMockApi(): CardSyncApi {
           const check = { ...resolveCheck(s, c), card_version: c.version }
           c.check = check
           c.status = check.verdict
+          // 숫자 규칙에 걸리면 원문과 일치했던 생성 직후 문구를 수정안으로 낸다
+          const original = s.sample.cards.find((x) => x.card_id === c.card_id)
+          const passed = original && s.sample.checks[c.card_id]?.verdict === 'ok'
+          if (check.by === 'rule' && check.verdict === 'bad' && passed && !(c.repair && !sameFields({ ...c, ...c.repair.fields }, c)))
+            c.repair = { fields: pickFields(original), check: { ...s.sample.checks[c.card_id], card_id: c.card_id } }
         }
       })
       return { job_id: job.job_id, card_ids: targets.map((c) => c.card_id) }
