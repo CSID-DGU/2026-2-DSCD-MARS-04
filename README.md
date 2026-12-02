@@ -3,6 +3,9 @@
 
 # <img src="frontend/public/logo.svg" alt="CardSync 로고" height="40" align="absmiddle" /> CardSync | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
+<img src="docs/images/readme/00-cover.jpg" alt="CardSync 표지: 원문 검증 AI 기반 카드뉴스 제작 서비스" width="100%" />
+
+
 ![Team MARS 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인](https://img.shields.io/badge/Team%20MARS-2026%EB%85%84%202%ED%95%99%EA%B8%B0%20%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%82%AC%EC%9D%B4%EC%96%B8%EC%8A%A4%20%EC%BA%A1%EC%8A%A4%ED%86%A4%EB%94%94%EC%9E%90%EC%9D%B8-326CE5?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD4nAbcThz+xhH5qBL+7g72bgv/AAD9xhn9xiDcVC/6mQ/hcF/tol35oRfeUir21aOYAAAAEHRSTlMA+ff3EQ8KAaBhZaMVEGufOsqZxgAAAahJREFUeNpV0DFoE1EAgOH/vby7w9TAvZqCWJXykAiFYso5NBAwQrEoEg7s5nKk1FFuKU5VUCi04NRBdCgd6qRDBRE3DzWoCBIQRFI5rpPaLiGR1qR6cchSv/mffhg46oSA5aMAmD5Zi98BB5uIQbAwcf9rF2XNuBJwWL5O52dIeaXYAid0cl6pbcZtdcQ7b0m6D7pzfq8IvfJKLPqysvvJT4hbSPVhDYV0C1v7APwqX4E+8jk3X7XcMViqJwlCyCydJiRwopoiZ3yGtM47q9qcs7xjugQS+FuK4KCanqbjIC8D34BMkiR676Ej/0TQ34SPKQLuRvJFGfZ2vJejCS7kAH9L6zxs62FpehFg557p/GwwpI15Cgisi3Xb2rEt59Tta5dSuAGxKWDf6UUACNT3gsg/WqpP+JCZeyKqb4CRJqvrg3dCA2SiW+9TAM6I7SJkJ7/QH4YYuYjSerRCDfP4xz3Pm7JEsPvZvK1tHEc1c1cv/G5g01ABQduY+QAsYF75wGtjxhZmpysAIWBnjSk4HBK0zXoAg2MA+w3OuocLOzvO/0JCAP4BpVh8t5NRR70AAAAASUVORK5CYII=)
 [![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
 
@@ -35,6 +38,19 @@
 검사기 성능은 사람이 정답을 표시한 **mFACE 공개 데이터셋**으로 측정하고, 문구에 일부러 오류를 넣는 **변형 테스트**와 상용 AI 카드뉴스 제작 서비스 **망고보드와의 비교**로도 평가합니다.
 
 서비스는 **React** 프론트엔드와 **FastAPI** 백엔드로 구성했으며, 백엔드는 **AWS EC2**에 **Docker**로, 프론트엔드는 **Vercel**에 배포했습니다.
+
+### 서비스 기능 소개
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/feature-1.jpg" alt="원문 자동 정리: 원문을 붙여넣으면 문장마다 번호를 붙이고 비슷한 내용끼리 정보 묶음으로 나눔" /></td>
+    <td width="50%"><img src="docs/images/readme/feature-2.jpg" alt="카드뉴스 생성: 고른 정보 묶음의 문장만으로 카드를 만들고 카드마다 근거 원문 문장을 붙임" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" /></td>
+    <td width="50%"><img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" /></td>
+  </tr>
+</table>
 
 ---
 
