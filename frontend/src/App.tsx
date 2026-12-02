@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SERVER_OFF } from './api'
 import { SourceContext } from './components/card/SourceContext'
 import { sourceLabel } from './components/card/util'
+import Guide, { guideSeen } from './components/common/Guide'
 import Icon, { type IconName } from './components/common/Icon'
 import Loading from './components/common/Loading'
 import { signIn, supabase } from './lib/supabase'
@@ -26,6 +27,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [expired, setExpired] = useState(false)
   const loggingOut = useRef(false)
+  const [guide, setGuide] = useState(false)
   const authOn = !!supabase && wf.mode === 'http'
   const needLogin = authOn && !session
 
@@ -73,6 +75,15 @@ export default function App() {
     return () => document.removeEventListener('keydown', h)
   }, [wf])
 
+  const startGuide = () => {
+    if (wf.step !== 0) wf.go(0)
+    setGuide(true)
+  }
+  // 작업 화면에 처음 들어오면 사용법 안내를 한 번 띄운다
+  useEffect(() => {
+    if (!onLanding && wf.ready && wf.step === 0 && !wf.busy && !guideSeen()) setGuide(true)
+  }, [onLanding, wf.ready, wf.step, wf.busy])
+
   // 대기 화면 뒤 틀에 그릴 개수. 분석은 그룹 수를 모르니 평균(약 5개)에 맞추고,
   // 생성은 고른 묶음 수에 표지·마무리 카드 2장을 더하고, 검사는 카드 수를 쓴다.
   const skeletonCount = (kind: BusyKind) =>
@@ -109,6 +120,12 @@ export default function App() {
             </nav>
           ) : null}
           <div className="header-actions">
+            {onLanding ? null : (
+              <button className="btn small" onClick={startGuide} disabled={!!wf.busy}>
+                <Icon name="help" />
+                사용법
+              </button>
+            )}
             {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
             {authOn && session ? (
               <>
@@ -179,6 +196,7 @@ export default function App() {
           <InputView wf={wf} />
         )}
       </main>
+      {onLanding ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}
     </SourceContext.Provider>
   )
 }
