@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Body, Depends, FastAPI, Query, Request
@@ -16,8 +17,8 @@ from pydantic import BaseModel
 from backend.core.auth import UserDep
 from backend.core.logging import RequestLogMiddleware, configure_logging
 from backend.core.responses import ApiError, api_error_handler, ok, validation_error_handler
-from backend.core.store import Store
-from backend.services import url_extract
+from backend.core.store import Store, new_id, now
+from backend.services import collect, url_extract
 from backend.services import workflow as wf
 from backend.services.pipeline import Pipeline, RepoPipeline
 
@@ -80,6 +81,17 @@ class SourceUrlIn(BaseModel):
     url: str
 
 
+class FeedIn(BaseModel):
+    name: str
+    url: str
+    kind: Literal["보도자료", "공고문", "안내문", "공지문", "뉴스"] = "공지문"
+    check_time: Literal["both", "am", "pm"] = "both"
+
+
+MAX_FEEDS = 20
+FEED_VIEW = ("id", "name", "kind", "url", "check_time", "checked_at", "enabled")
+
+
 class SelectionIn(BaseModel):
     required_group_ids: list[str]
 
@@ -129,6 +141,54 @@ def register(app: FastAPI) -> None:
         except url_extract.ExtractError as error:
             raise ApiError(error.code, str(error)) from error
         return ok("본문을 가져왔습니다. 내용을 확인한 뒤 분석을 시작해 주세요.", got.to_dict())
+
+    @app.get(f"{BASE}/sources", tags=["Source"], summary="오늘의 소재: 수집한 글 목록")
+    def list_sources(
+        store: StoreDep,
+        user: UserDep,
+        source_type: Annotated[str | None, Query(alias="type")] = None,
+        keyword: Annotated[str | None, Query(max_length=40)] = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    ):
+        if source_type and source_type not in collect.SOURCE_TYPES:
+            raise ApiError(400, "원문 종류가 올바르지 않습니다.")
+        items = store.list_sources(user, source_type, keyword, limit)
+        today = datetime.now(collect.KST).replace(hour=0, minute=0, second=0, microsecond=0)
+        week = today - timedelta(days=6)
+        counts = store.source_counts(user, today.isoformat(), week.isoformat())
+        return ok("수집한 글을 조회했습니다.", {"items": items, **counts})
+
+    @app.get(f"{BASE}/feeds", tags=["Source"], summary="수집 중인 출처와 내가 등록한 출처")
+    def list_feeds(store: StoreDep, user: UserDep):
+        mine = [{k: f[k] for k in FEED_VIEW} for f in store.list_feeds(user)]
+        return ok("출처를 조회했습니다.", {"builtin": collect.BUILTIN, "mine": mine})
+
+    @app.post(f"{BASE}/feeds", tags=["Source"], summary="내 출처(RSS) 등록", status_code=201)
+    def add_feed(body: FeedIn, store: StoreDep, user: UserDep):
+        name = body.name.strip()
+        if not name or len(name) > 40:
+            raise ApiError(400, "출처 이름을 40자 안으로 적어 주세요.")
+        try:
+            url = collect.check_feed_url(body.url)
+        except ValueError as error:
+            raise ApiError(400, str(error)) from error
+        if len(store.list_feeds(user)) >= MAX_FEEDS:
+            raise ApiError(400, f"출처는 {MAX_FEEDS}곳까지 등록할 수 있어요.")
+        feed = {
+            "id": new_id("feed"),
+            "user_id": user,
+            "name": name,
+            "kind": body.kind,
+            "url": url,
+            "check_time": body.check_time,
+            "checked_at": None,
+            "enabled": True,
+            "created_at": now(),
+        }
+        if store.add_feed(feed) is None:
+            raise ApiError(409, "이미 등록한 주소예요.")
+        view = {k: feed[k] for k in FEED_VIEW}
+        return ok("출처를 등록했어요. 다음 수집부터 반영돼요.", view, 201)
 
     @app.get(f"{BASE}/jobs/{{job_id}}", tags=["Job"], summary="작업 상태 조회")
     def get_job(job_id: str, store: StoreDep, user: UserDep):

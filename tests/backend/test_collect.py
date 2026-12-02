@@ -1,0 +1,160 @@
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.core.auth import current_user
+from backend.main import BASE, create_app
+from backend.services import collect
+
+ME = "00000000-0000-0000-0000-000000000001"
+OTHER = "00000000-0000-0000-0000-000000000002"
+
+KOREA_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<response><body><NewsItem>
+  <NewsItemId>148976996</NewsItemId>
+  <Title><![CDATA[청년 월세 지원 신청 연장]]></Title>
+  <DataContents><![CDATA[<p>청년 월세 지원 신청 기간이 연장됩니다.</p>
+  <p>청년 주거 부담을 줄입니다.</p>]]></DataContents>
+  <MinisterCode>국토교통부</MinisterCode>
+  <ApproveDate>20261202093000</ApproveDate>
+</NewsItem></body></response>"""
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>학사 공지</title>
+<item><title>계절학기 수강 신청 안내</title><link>https://school.example.ac.kr/n/1</link>
+<description>&lt;b&gt;계절학기&lt;/b&gt; 수강 신청은 12월 10일까지입니다.</description>
+<pubDate>Tue, 01 Dec 2026 09:00:00 +0900</pubDate></item>
+<item><title>링크 없는 글</title></item>
+</channel></rss>"""
+
+ATOM = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<entry><title>연말 채용 기사</title><link href="https://news.example.com/a"/>
+<summary>기사 요약 본문</summary><updated>2026-12-01T00:00:00Z</updated></entry></feed>"""
+
+
+def test_parse_korea_kr_api():
+    [item] = collect.parse_korea_kr(KOREA_XML.encode())
+    assert item["url"] == "https://www.korea.kr/news/policyNewsView.do?newsId=148976996"
+    assert item["published_at"] == "2026-12-02"
+    assert item["body"].startswith("청년 월세 지원")
+    assert collect.finish(item)["license"] == "공공누리 제1유형"
+
+
+def test_korea_kr_api_error_is_raised():
+    xml = b"<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg>"
+    xml += b"<returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg>"
+    xml += b"</cmmMsgHeader></OpenAPI_ServiceResponse>"
+    with pytest.raises(ValueError):
+        collect.parse_korea_kr(xml)
+
+
+def test_parse_rss_and_atom():
+    feed = {"name": "우리 학교 학사 공지", "kind": "공지문"}
+    [item] = collect.parse_feed(RSS.encode(), feed)
+    assert item["title"] == "계절학기 수강 신청 안내"
+    assert item["body"] == "계절학기 수강 신청은 12월 10일까지입니다."
+    assert item["published_at"] == "2026-12-01"
+    [news] = collect.parse_feed(ATOM.encode(), {"name": "뉴스", "kind": "뉴스"})
+    assert news["url"] == "https://news.example.com/a"
+    assert news["published_at"] == "2026-12-01"
+
+
+def test_news_keeps_link_only():
+    row = collect.finish(
+        {
+            "source_type": "뉴스",
+            "org": "언론사",
+            "url": "https://n.example.com/1",
+            "title": "청년 채용",
+            "body": "본문",
+        }
+    )
+    assert row["body"] is None
+    assert row["license"] == "링크만 제공"
+    assert "청년" in row["keywords"]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "ftp://a.example.com/rss",
+        "https://localhost/rss",
+        "http://127.0.0.1/rss",
+        "http://10.0.0.5/x",
+        "abc",
+    ],
+)
+def test_feed_url_rejects_unsafe(url):
+    with pytest.raises(ValueError):
+        collect.check_feed_url(url)
+
+
+def test_run_collects_feeds_and_skips_failures(store, monkeypatch):
+    monkeypatch.setitem(
+        collect.PUBLIC_ADAPTERS, "정책브리핑", lambda c: collect.parse_korea_kr(KOREA_XML.encode())
+    )
+    ok = {
+        "id": "feed_a",
+        "user_id": ME,
+        "name": "학사 공지",
+        "kind": "공지문",
+        "url": "https://school.example.ac.kr/rss",
+    }
+    bad = {**ok, "id": "feed_b", "url": "https://broken.example.com/rss"}
+    pm_only = {**ok, "id": "feed_c", "url": "https://pm.example.com/rss", "check_time": "pm"}
+    for f in (ok, bad, pm_only):
+        store.add_feed({"check_time": "both", "enabled": True, "created_at": "2026-12-01", **f})
+
+    def handler(request):
+        if request.url.host == "school.example.ac.kr":
+            return httpx.Response(200, content=RSS.encode())
+        return httpx.Response(500)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        report = collect.run(store, client, "am")
+        again = collect.run(store, client, "am")
+    assert report == {"added": 2, "failed": ["feed_b"]}
+    assert again["added"] == 0  # 같은 글은 다시 넣지 않는다
+    assert {r["title"] for r in store.list_sources(ME, None, None, 10)} == {
+        "청년 월세 지원 신청 연장",
+        "계절학기 수강 신청 안내",
+    }
+    # 남이 등록한 출처의 글은 보이지 않는다
+    assert [r["title"] for r in store.list_sources(OTHER, None, None, 10)] == [
+        "청년 월세 지원 신청 연장"
+    ]
+
+
+def test_collect_main_skips_without_database(monkeypatch, capsys):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert collect.main() == 0
+    assert "건너뜁니다" in capsys.readouterr().out
+
+
+def test_sources_and_feeds_api(store):
+    app = create_app(store=store, pipeline=object())
+    app.dependency_overrides[current_user] = lambda: ME
+    client = TestClient(app)
+    store.save_sources([collect.finish(i) for i in collect.parse_korea_kr(KOREA_XML.encode())])
+
+    data = client.get(f"{BASE}/sources", params={"type": "보도자료", "keyword": "청년"}).json()[
+        "data"
+    ]
+    assert [i["title"] for i in data["items"]] == ["청년 월세 지원 신청 연장"]
+    assert data["week_count"] == 1
+    assert client.get(f"{BASE}/sources", params={"type": "뉴스"}).json()["data"]["items"] == []
+    assert client.get(f"{BASE}/sources", params={"type": "기타"}).status_code == 400
+
+    body = {"name": "우리 학교 학사 공지", "url": "https://school.example.ac.kr/rss"}
+    res = client.post(f"{BASE}/feeds", json=body)
+    assert res.status_code == 201
+    assert res.json()["data"]["kind"] == "공지문"
+    assert client.post(f"{BASE}/feeds", json=body).status_code == 409
+    bad = client.post(f"{BASE}/feeds", json={"name": "x", "url": "http://127.0.0.1/rss"})
+    assert bad.status_code == 400
+    assert client.post(f"{BASE}/feeds", json={"name": " ", "url": body["url"]}).status_code == 400
+    feeds = client.get(f"{BASE}/feeds").json()["data"]
+    assert feeds["builtin"][0]["name"] == "대한민국 정책브리핑"
+    assert [f["name"] for f in feeds["mine"]] == ["우리 학교 학사 공지"]
+
+    app.dependency_overrides[current_user] = lambda: OTHER
+    assert client.get(f"{BASE}/feeds").json()["data"]["mine"] == []

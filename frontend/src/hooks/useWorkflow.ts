@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type MyDocument, type SourceOption } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -21,6 +21,8 @@ export interface Workflow {
   busy: Busy | null
   error: string | null
   sources: SourceOption[]
+  /** 오늘의 소재에서 고른 글. 원문 넣기 화면이 이 값으로 채워진다 */
+  draft: DocumentIn | null
   document: Document | null
   selected: Set<string>
   cards: Card[]
@@ -33,6 +35,10 @@ export interface Workflow {
   clearError: () => void
   pickSource: (key: string) => Promise<DocumentIn | null>
   extractSource: (url: string) => Promise<ExtractedSource>
+  materials: (q?: { type?: SourceType; keyword?: string }) => Promise<MaterialList>
+  feeds: () => Promise<FeedList>
+  addFeed: (body: { name: string; url: string; check_time: CheckTime }) => Promise<Feed>
+  startFrom: (m: Material) => void
   analyze: (body: DocumentIn) => Promise<void>
   toggleGroup: (id: string) => void
   selectAll: () => void
@@ -65,6 +71,7 @@ export function useWorkflow(): Workflow {
   const [current, setCurrent] = useState(0)
   const [reader, setReader] = useState(0)
   const [checkFailed, setCheckFailed] = useState(false)
+  const [draft, setDraft] = useState<DocumentIn | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -124,6 +131,7 @@ export function useWorkflow(): Workflow {
       await waitJob(api(), started.job_id, (stage) => setBusy({ kind: 'analysis', stage }))
       const doc = await api().getDocument(started.document_id)
       setDocument(doc)
+      setDraft(null)
       setSelected(new Set(doc.groups.map((g) => g.group_id)))
       setCards([])
       setMaxStep(0)
@@ -254,6 +262,7 @@ export function useWorkflow(): Workflow {
       busy,
       error,
       sources,
+      draft,
       document,
       selected,
       cards,
@@ -266,6 +275,14 @@ export function useWorkflow(): Workflow {
       clearError: () => setError(null),
       pickSource: (key) => api().sourceText(key),
       extractSource: (url) => api().extractSource(url),
+      materials: (q) => api().materials(q),
+      feeds: () => api().feeds(),
+      addFeed: (body) => api().addFeed(body),
+      startFrom: (m) => {
+        setDraft({ text: m.body ?? '', title: m.title, source_url: m.url, source_name: m.org, license: m.license })
+        setError(null)
+        go(0)
+      },
       analyze,
       toggleGroup,
       selectAll: () => setSelected(new Set(document?.groups.map((g) => g.group_id) ?? [])),
@@ -282,6 +299,6 @@ export function useWorkflow(): Workflow {
       open,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, fallback, step, maxStep, busy, error, sources, document, selected, cards, current, reader, checkFailed],
+    [ready, fallback, step, maxStep, busy, error, sources, draft, document, selected, cards, current, reader, checkFailed],
   )
 }
