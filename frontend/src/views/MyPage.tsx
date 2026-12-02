@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { UserStats } from '../api'
+import type { MyDocument } from '../api'
 import Bar from '../components/common/Bar'
 import Icon from '../components/common/Icon'
 import { Avatar, type Profile } from '../components/common/ProfileMenu'
@@ -10,15 +10,99 @@ const day = (iso: string | null) => {
   const d = new Date(iso)
   return d.toDateString() === new Date().toDateString() ? '오늘' : `${d.getMonth() + 1}.${d.getDate()}`
 }
+const when = (iso: string | null) => (iso ? `${day(iso)} ${new Date(iso).toTimeString().slice(0, 5)}` : '')
+const cardNo = (id: string) => `${id.replace(/\D/g, '')}번 카드`
 
-/** 내 검증 기록. 작업 단계와 별개 화면이라 wf 상태는 그대로 두고 돌아간다 */
+function Pill({ d }: { d: MyDocument }) {
+  if (d.remaining.length)
+    return (
+      <span className="wpill warn">
+        <Icon name="alert" />
+        원문과 다른 문구 {d.remaining.length}개 남음
+      </span>
+    )
+  if (d.unchecked) return <span className="wpill stale">아직 맞춰 보지 않았어요</span>
+  return (
+    <span className="wpill ok">
+      <Icon name="check" />
+      모두 원문과 같아요
+    </span>
+  )
+}
+
+function Row({ d, onOpen }: { d: MyDocument; onOpen: () => void }) {
+  const [on, setOn] = useState(false)
+  const id = `me-${d.document_id}`
+  return (
+    <div className="rdoc">
+      <button className="rrow" aria-expanded={on} aria-controls={id} onClick={() => setOn((v) => !v)}>
+        <span>
+          <b>{d.title}</b>
+          <small>
+            {day(d.created_at)} · 카드 {d.card_count}장{d.fixes.length ? ` · 고친 문구 ${d.fixes.length}개` : ''}
+          </small>
+        </span>
+        <Pill d={d} />
+        <Icon name="right" className="ico chev" />
+      </button>
+      {on ? (
+        <div className="rdetail" id={id}>
+          {d.remaining.length || d.unchecked ? (
+            <div className="rleft">
+              {d.remaining.length ? (
+                <ul>
+                  {d.remaining.map((r) => (
+                    <li key={`${r.card_id}-${r.field_path}`}>
+                      <small>
+                        아직 안 고침 · {cardNo(r.card_id)} · {r.type}
+                      </small>
+                      <p>{r.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="note">지금 문구를 아직 원문과 맞춰 보지 않은 카드가 있어요.</p>
+              )}
+              <button className="btn small primary" onClick={onOpen}>
+                이어서 고치기
+              </button>
+            </div>
+          ) : null}
+          {d.fixes.length ? (
+            <ol className="rfix">
+              {d.fixes.map((f, i) => (
+                <li key={i}>
+                  <small>
+                    {when(f.at)} · {cardNo(f.card_id)} · {f.type}
+                    {f.origin ? ` · ${f.origin === 'ai' ? 'AI 제안대로' : '직접 고침'}` : ''}
+                  </small>
+                  <p>
+                    <span>고치기 전</span>
+                    <del>{f.before}</del>
+                  </p>
+                  <p>
+                    <span>고친 뒤</span>
+                    {f.after}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          ) : d.remaining.length || d.unchecked ? null : (
+            <p className="note">원문과 다르다고 나온 문구가 없어 고친 기록이 없어요.</p>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** 내 카드뉴스. 작업 단계와 별개 화면이라 wf 상태는 그대로 두고 돌아간다 */
 export default function MyPage({ wf, user, resume, onClose }: { wf: Workflow; user: Profile; resume: boolean; onClose: () => void }) {
-  const [stats, setStats] = useState<UserStats | null>(null)
+  const [list, setList] = useState<MyDocument[] | null>(null)
   const [err, setErr] = useState('')
-  const [per, setPer] = useState<'week' | 'all'>('week')
 
   useEffect(() => {
-    wf.stats().then(setStats, (e: Error) => setErr(e.message))
+    wf.myDocuments().then(setList, (e: Error) => setErr(e.message))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -31,157 +115,30 @@ export default function MyPage({ wf, user, resume, onClose }: { wf: Workflow; us
     }
   }
 
-  const m = stats?.[per]
-  const pl = per === 'week' ? '이번 주' : '전체'
-  const tm = m ? Math.max(1, ...m.types.map((t) => t[1])) : 1
-  const ai = m && m.ai + m.manual ? Math.round((m.ai / (m.ai + m.manual)) * 100) : 0
-
   return (
     <div className="view mypage">
       <div className="me">
         <Avatar user={user} large />
         <div>
-          <h1>{user.name}님의 검증 기록</h1>
-          <p>CardSync가 검사한 문구 중 원문과 다르다고 나온 문구와, 그중 고쳐서 맞춘 문구를 모았어요.</p>
-        </div>
-        <div className="seg" role="group" aria-label="기간">
-          {(['week', 'all'] as const).map((p) => (
-            <button key={p} className={per === p ? 'on' : ''} aria-pressed={per === p} onClick={() => setPer(p)}>
-              {p === 'week' ? '이번 주' : '전체'}
-            </button>
-          ))}
+          <h1>내 카드뉴스</h1>
+          <p>최근 만든 카드뉴스예요. 펼치면 원문과 맞춰 보며 고친 문구를 볼 수 있어요.</p>
         </div>
       </div>
       {err ? <p className="err">{err}</p> : null}
-      {!m ? (
+      {!list ? (
         err ? null : <p className="muted">불러오는 중…</p>
+      ) : list.length ? (
+        <div className="rlist">
+          {list.map((d) => (
+            <Row key={d.document_id} d={d} onOpen={() => void reopen(d.document_id)} />
+          ))}
+        </div>
       ) : (
-        <>
-          <div className="kpis">
-            {[
-              ['만든 카드뉴스', `${m.docs}개`, pl],
-              ['만든 카드', `${m.cards}장`, pl],
-              ['다르다고 나온 문구', `${m.diff}개`, `검사한 문구 ${m.checked}개 중`],
-              ['고쳐서 맞춘 비율', m.diff ? `${Math.round((m.fixed / m.diff) * 100)}%` : '–', `${m.diff}개 중 ${m.fixed}개`],
-            ].map(([s, b, x], i) => (
-              <div key={s} className={`kpi${i === 3 ? ' hl' : ''}`}>
-                <span>{s}</span>
-                <b>{b}</b>
-                <small>{x}</small>
-              </div>
-            ))}
-          </div>
-          <div className="xgrid">
-            <div>
-              <div className="panel">
-                <div className="sub-h">
-                  <h2>문구 검사 결과</h2>
-                  <small>
-                    {pl} · 카드 {m.cards}장
-                  </small>
-                </div>
-                <div className="funnel">
-                  <div>
-                    <b>{m.checked}</b>
-                    <span>검사한 문구</span>
-                  </div>
-                  <span className="ar">
-                    <Icon name="right" />
-                  </span>
-                  <div>
-                    <b>{m.diff}</b>
-                    <span>원문과 다르다고 나온 문구</span>
-                  </div>
-                  <span className="ar">
-                    <Icon name="right" />
-                  </span>
-                  <div className="ok">
-                    <b>{m.fixed}</b>
-                    <span>고쳐서 맞춘 문구</span>
-                  </div>
-                </div>
-              </div>
-              <div className="panel">
-                <div className="sub-h">
-                  <h2>원문과 달랐던 이유</h2>
-                  <small>다르다고 나온 문구 기준</small>
-                </div>
-                {m.types.map(([t, n]) => (
-                  <div key={t} className={`hbar${n === tm ? ' top' : ''}`} title={`${t} ${n}개 (${Math.round((n / m.diff) * 100)}%)`}>
-                    <span>{t}</span>
-                    <span>
-                      <i style={{ width: `${(n / tm) * 100}%` }} />
-                    </span>
-                    <b>{n}개</b>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div>
-              <div className="panel">
-                <div className="sub-h">
-                  <h2>어떻게 고쳤나</h2>
-                  <small>고쳐서 맞춘 문구 기준</small>
-                </div>
-                <div className="legend">
-                  <span>
-                    <i className="c-ai" />
-                    AI 제안대로
-                  </span>
-                  <span>
-                    <i className="c-man" />
-                    직접 고침
-                  </span>
-                </div>
-                <div className="stack" role="img" aria-label={`AI 제안대로 ${m.ai}개, 직접 고침 ${m.manual}개`}>
-                  {m.ai + m.manual ? (
-                    <>
-                      <i className="c-ai" style={{ width: `${ai}%` }} title={`AI 제안대로 ${m.ai}개 (${ai}%)`} />
-                      <i className="c-man" style={{ width: `${100 - ai}%` }} title={`직접 고침 ${m.manual}개 (${100 - ai}%)`} />
-                    </>
-                  ) : null}
-                </div>
-                <div className="legend split">
-                  <span>
-                    AI 제안대로 <b>{m.ai}개</b>
-                  </span>
-                  <span>
-                    직접 고침 <b>{m.manual}개</b>
-                  </span>
-                </div>
-                <p className="note">고칠 때 방식(AI 제안/직접)을 함께 저장해 셉니다.</p>
-              </div>
-              <div className="panel">
-                <div className="sub-h">
-                  <h2>최근 만든 카드뉴스</h2>
-                </div>
-                <div className="rlist">
-                  {stats.recent.map((r) => (
-                    <div key={r.document_id} className="rrow">
-                      <div>
-                        <b>{r.title}</b>
-                        <small>
-                          {day(r.created_at)} · 카드 {r.card_count}장
-                        </small>
-                      </div>
-                      <span className={`wpill ${r.unverified ? 'warn' : 'ok'}`}>
-                        <Icon name={r.unverified ? 'alert' : 'check'} />
-                        {r.unverified ? `${r.unverified}건 확인 필요` : '모두 원문과 같아요'}
-                      </span>
-                      <button className="btn small" onClick={() => void reopen(r.document_id)}>
-                        다시 열기
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-          <p className="note">
-            {wf.mode === 'mock' ? '시안용 예시 데이터예요. ' : ''}카드 버전마다 남는 검사 기록으로 셉니다. 이전 버전 검사가 '다름'이고 최신 버전이 '일치'면 고쳐서 맞춘 문구로 세요.
-          </p>
-        </>
+        <div className="panel">
+          <p>아직 만든 카드뉴스가 없어요.</p>
+        </div>
       )}
+      {wf.mode === 'mock' && list?.length ? <p className="note">시안용 예시 데이터예요.</p> : null}
       <Bar
         info={
           resume ? (

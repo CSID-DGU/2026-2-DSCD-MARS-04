@@ -135,7 +135,7 @@ class Store:
             (db_id, check["card_version"], Jsonb(check)),
         )
 
-    # 내 검증 기록: 본인 문서에 딸린 카드·검사만 읽는다
+    # 내 카드뉴스: 본인 문서에 딸린 카드·검사만 읽는다
     def user_rows(self, user_id: str) -> tuple[list[dict], list[dict], list[tuple[str, dict]]]:
         with self._pool.connection() as db:
             docs = db.execute(

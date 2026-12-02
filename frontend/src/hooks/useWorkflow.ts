@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type SourceOption, type UserStats } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type MyDocument, type SourceOption } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -45,7 +45,7 @@ export interface Workflow {
   simulateCheckFailure: () => void
   record: () => Promise<ExportRecord>
   reset: () => void
-  stats: () => Promise<UserStats>
+  myDocuments: () => Promise<MyDocument[]>
   /** 저장된 카드뉴스를 불러와 카드 단계(검사한 적 있으면 맞춰 보기)로 연다 */
   open: (documentId: string) => Promise<void>
 }
@@ -278,7 +278,7 @@ export function useWorkflow(): Workflow {
       simulateCheckFailure,
       record,
       reset,
-      stats: () => api().stats(),
+      myDocuments: () => api().myDocuments(),
       open,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

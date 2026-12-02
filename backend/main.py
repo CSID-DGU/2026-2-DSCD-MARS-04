@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -143,11 +142,10 @@ def register(app: FastAPI) -> None:
             {k: job[k] for k in keys} | {"request_id": job.get("request_id"), "stages": stages},
         )
 
-    @app.get(f"{BASE}/me/stats", tags=["Stats"], summary="내 검증 기록 집계")
-    def my_stats(store: StoreDep, user: UserDep):
-        since = wf.week_start(datetime.now(UTC))
-        data = wf.user_stats(*store.user_rows(user), since) | {"week_start": since.isoformat()}
-        return ok("내 검증 기록을 조회했습니다.", data)
+    @app.get(f"{BASE}/me/documents", tags=["Me"], summary="내 카드뉴스와 고친 기록")
+    def my_documents(store: StoreDep, user: UserDep):
+        data = {"documents": wf.my_documents(*store.user_rows(user))}
+        return ok("내 카드뉴스를 조회했습니다.", data)
 
     @app.get(
         f"{BASE}/documents/{{document_id}}",
