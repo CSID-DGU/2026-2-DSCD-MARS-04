@@ -205,16 +205,13 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 
 ### 6.3 주요 기능
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/readme/feature-1.jpg" alt="원문 자동 정리: 원문을 붙여넣으면 문장마다 번호를 붙이고 비슷한 내용끼리 정보 묶음으로 나눔" /></td>
-    <td width="50%"><img src="docs/images/readme/feature-2.jpg" alt="카드뉴스 생성: 고른 정보 묶음의 문장만으로 카드를 만들고 카드마다 근거 원문 문장을 붙임" /></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" /></td>
-    <td width="50%"><img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" /></td>
-  </tr>
-</table>
+<img src="docs/images/readme/feature-1.jpg" alt="원문 자동 정리: 원문을 붙여넣으면 문장마다 번호를 붙이고 비슷한 내용끼리 정보 묶음으로 나눔" width="100%" />
+
+<img src="docs/images/readme/feature-2.jpg" alt="카드뉴스 생성: 고른 정보 묶음의 문장만으로 카드를 만들고 카드마다 근거 원문 문장을 붙임" width="100%" />
+
+<img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" width="100%" />
+
+<img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" width="100%" />
 
 ---
 
