@@ -76,6 +76,9 @@ export function createHttpApi(base: string): CardSyncApi {
     },
     feeds: () => call<FeedList>('/feeds'),
     addFeed: (body) => call<Feed>('/feeds', { method: 'POST', body: JSON.stringify(body) }),
+    updateFeed: (id, body) => call<Feed>(`/feeds/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    deleteFeed: (id) => call<void>(`/feeds/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    hideSource: (name, hidden) => call<void>('/feeds/hidden', { method: 'PUT', body: JSON.stringify({ name, hidden }) }),
     createDocument: (body: DocumentIn) =>
       call<StartedJob>('/documents', { method: 'POST', body: JSON.stringify(body) }),
     getJob: (jobId) => call<Job>(`/jobs/${jobId}`),

@@ -65,14 +65,20 @@ export const DEMO_MATERIALS: Material[] = [
 
 export const DEMO_FEEDS: FeedList = {
   builtin: [
-    { name: '대한민국 정책브리핑', kind: '보도자료' },
-    { name: '기업마당', kind: '공고문' },
-    { name: 'K-Startup', kind: '공고문' },
-    { name: '온통청년', kind: '안내문' },
-    { name: '복지로', kind: '안내문' },
-    { name: '네이버 뉴스 검색', kind: '뉴스' },
+    { name: '대한민국 정책브리핑', kind: '보도자료', hidden: false },
+    { name: '기업마당', kind: '공고문', hidden: false },
+    { name: 'K-Startup', kind: '공고문', hidden: false },
+    { name: '온통청년', kind: '안내문', hidden: false },
+    { name: '복지로', kind: '안내문', hidden: false },
+    { name: '네이버 뉴스 검색', kind: '뉴스', hidden: false },
   ],
   mine: [{ id: 'demo-feed', name: '우리 학교 학사 공지', kind: '공지문', url: 'https://example.com/notice/rss', check_time: 'both', checked_at: null, enabled: true } satisfies Feed],
+}
+
+/** 예약 수집(06:00·18:00 무렵) 중 다음 차례 */
+export function nextCollectLabel(now = new Date()): string {
+  const h = now.getHours()
+  return h < 6 ? '오늘 06:00' : h < 18 ? '오늘 18:00' : '내일 06:00'
 }
 
 /** '오늘 06:00', '어제 18:00', '12.1 18:00' */

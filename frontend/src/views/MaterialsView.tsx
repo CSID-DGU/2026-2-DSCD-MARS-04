@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ApiError, SOURCE_TYPES, type CheckTime, type FeedList, type MaterialList, type SourceType } from '../api'
+import { ApiError, SOURCE_TYPES, type CheckTime, type Feed, type FeedList, type MaterialList, type SourceType } from '../api'
 import Head from '../components/common/Head'
 import Icon from '../components/common/Icon'
-import { collectedLabel } from '../data/materials'
+import { collectedLabel, nextCollectLabel } from '../data/materials'
 import type { Workflow } from '../hooks/useWorkflow'
 import XBar from './XBar'
 
@@ -23,6 +23,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
   const [time, setTime] = useState<CheckTime>('both')
   const [formErr, setFormErr] = useState('')
   const [done, setDone] = useState('')
+  const [actErr, setActErr] = useState('')
+  const [confirmDel, setConfirmDel] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
   const nameRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, keyword])
+  }, [type, keyword, reload])
 
   useEffect(() => {
     wf.feeds()
@@ -71,7 +74,34 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
     }
   }
 
-  const sources = feeds ? [...feeds.builtin, ...feeds.mine.map((f) => ({ name: f.name, kind: f.kind }))] : []
+  const act = async (run: () => Promise<void>, message: string) => {
+    setActErr('')
+    try {
+      await run()
+      setDone(message)
+    } catch (error) {
+      setDone('')
+      setActErr(error instanceof ApiError ? error.message : '바꾸지 못했어요. 잠시 후 다시 시도해 주세요.')
+    }
+  }
+  const putMine = (feed: Feed) => setFeeds((f) => (f ? { ...f, mine: f.mine.map((m) => (m.id === feed.id ? feed : m)) } : f))
+  const updateFeed = (f: Feed, body: { enabled?: boolean; check_time?: CheckTime }, message: string) =>
+    act(async () => putMine(await wf.updateFeed(f.id, body)), message)
+  const deleteFeed = (f: Feed) =>
+    act(async () => {
+      await wf.deleteFeed(f.id)
+      setConfirmDel(null)
+      setFeeds((l) => (l ? { ...l, mine: l.mine.filter((m) => m.id !== f.id) } : l))
+    }, `'${f.name}' 출처를 지웠어요. 이미 모은 글은 그대로 남아요.`)
+  const hideSource = (name: string, hidden: boolean) =>
+    act(async () => {
+      await wf.hideSource(name, hidden)
+      setFeeds((l) => (l ? { ...l, builtin: l.builtin.map((b) => (b.name === name ? { ...b, hidden } : b)) } : l))
+      setReload((n) => n + 1)
+    }, hidden ? `'${name}' 글을 내 목록에서 숨겼어요. 수집은 계속돼요.` : `'${name}' 글을 다시 보여 줘요.`)
+
+  const collecting = feeds ? feeds.builtin.length + feeds.mine.filter((f) => f.enabled).length : 0
+  const last = list?.last_collected_at
   const pickType = (t: SourceType | null) => {
     setType(t)
     setKeyword(null)
@@ -81,9 +111,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
     <div className="view">
       <Head title="오늘의 소재" lead="보도자료·공고문·안내문·공지문·뉴스를 하루 두 번 자동으로 모아 둬요. 마음에 드는 글을 고르면 원문이 들어간 채로 카드 만들기가 시작돼요." />
       <div className="collect">
-        <span className="live">자동 수집 켜짐</span>
+        <span className={last ? 'live' : undefined}>{!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
         <span>
-          매일 06:00 · 18:00 무렵 · 출처 <b>{sources.length}</b>곳
+          · 다음 {nextCollectLabel()} 무렵 · 출처 <b>{collecting}</b>곳
         </span>
         {list ? (
           <span>
@@ -130,12 +160,53 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
           {done}
         </p>
       ) : null}
-      {sources.length ? (
+      <p className="sferr" role="alert" hidden={!actErr}>
+        {actErr}
+      </p>
+      {feeds?.builtin.length ? (
         <div className="srcs">
           <span className="lb">수집 중인 출처</span>
-          {sources.map((c) => (
+          {feeds.builtin.map((c) => (
             <span key={c.name} className="sitem">
-              <b>{c.name}</b> {c.kind} · <em>켜짐</em>
+              <b>{c.name}</b> {c.kind} · <em className={c.hidden ? 'off' : undefined}>{c.hidden ? '숨김' : '켜짐'}</em>{' '}
+              <button aria-label={`${c.name} ${c.hidden ? '다시 보이기' : '내 목록에서 숨기기'}`} onClick={() => hideSource(c.name, !c.hidden)}>
+                {c.hidden ? '다시 보이기' : '숨기기'}
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {feeds?.mine.length ? (
+        <div className="srcs">
+          <span className="lb">내 출처</span>
+          {feeds.mine.map((f) => (
+            <span key={f.id} className="sitem">
+              <b>{f.name}</b> {f.kind} · <em className={f.enabled ? undefined : 'off'}>{f.enabled ? '켜짐' : '꺼짐'}</em>{' '}
+              {confirmDel === f.id ? (
+                <span role="group" aria-label={`${f.name} 지우기 확인`}>
+                  정말 지울까요?{' '}
+                  <button className="del" onClick={() => deleteFeed(f)}>
+                    지우기
+                  </button>{' '}
+                  <button onClick={() => setConfirmDel(null)}>취소</button>
+                </span>
+              ) : (
+                <>
+                  <select aria-label={`${f.name} 확인 시각`} value={f.check_time} onChange={(e) => updateFeed(f, { check_time: e.target.value as CheckTime }, `'${f.name}' 확인 시각을 바꿨어요.`)}>
+                    {TIMES.map(([v, t]) => (
+                      <option key={v} value={v}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>{' '}
+                  <button aria-label={`${f.name} ${f.enabled ? '끄기' : '켜기'}`} onClick={() => updateFeed(f, { enabled: !f.enabled }, f.enabled ? `'${f.name}' 수집을 껐어요.` : `'${f.name}' 수집을 켰어요.`)}>
+                    {f.enabled ? '끄기' : '켜기'}
+                  </button>{' '}
+                  <button aria-label={`${f.name} 지우기`} onClick={() => setConfirmDel(f.id)}>
+                    지우기
+                  </button>
+                </>
+              )}
             </span>
           ))}
         </div>

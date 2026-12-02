@@ -49,5 +49,9 @@ body.xpage .wsteps{display:none}
 .ws .srcs .lb{font-weight:700;color:var(--ink)}
 .ws .srcs b{font-weight:600;color:#3c4656}
 .ws .srcs em{font-style:normal;color:var(--ok);font-weight:600}
+.ws .srcs em.off{color:var(--muted)}
+.ws .srcs button{min-height:0;padding:0;border:0;background:none;font-size:12px;color:var(--accent-ink);font-weight:600}
+.ws .srcs button.del{color:var(--miss)}
+.ws .srcs select{width:auto;display:inline-block;border:1px solid var(--line);border-radius:6px;background:#fff;padding:1px 4px;font-size:12px;color:var(--ink)}
 @media (max-width:760px){.ws .sfgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.ws .arow{grid-template-columns:minmax(0,1fr)}.ws .arow .btn{width:100%}.ws .collect #srcAdd{margin-left:0}}

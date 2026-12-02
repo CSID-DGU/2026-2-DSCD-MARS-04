@@ -88,6 +88,16 @@ class FeedIn(BaseModel):
     check_time: Literal["both", "am", "pm"] = "both"
 
 
+class FeedPatch(BaseModel):
+    enabled: bool | None = None
+    check_time: Literal["both", "am", "pm"] | None = None
+
+
+class HiddenIn(BaseModel):
+    name: str
+    hidden: bool
+
+
 MAX_FEEDS = 20
 FEED_VIEW = ("id", "name", "kind", "url", "check_time", "checked_at", "enabled")
 
@@ -161,7 +171,36 @@ def register(app: FastAPI) -> None:
     @app.get(f"{BASE}/feeds", tags=["Source"], summary="수집 중인 출처와 내가 등록한 출처")
     def list_feeds(store: StoreDep, user: UserDep):
         mine = [{k: f[k] for k in FEED_VIEW} for f in store.list_feeds(user)]
-        return ok("출처를 조회했습니다.", {"builtin": collect.BUILTIN, "mine": mine})
+        hidden = store.hidden_sources(user)
+        builtin = [{**b, "hidden": b["name"] in hidden} for b in collect.BUILTIN]
+        return ok("출처를 조회했습니다.", {"builtin": builtin, "mine": mine})
+
+    @app.put(
+        f"{BASE}/feeds/hidden", tags=["Source"], summary="공용 출처를 내 목록에서 숨기기·되돌리기"
+    )
+    def hide_builtin(body: HiddenIn, store: StoreDep, user: UserDep):
+        if body.name not in {b["name"] for b in collect.BUILTIN}:
+            raise ApiError(404, "존재하지 않는 출처입니다.")
+        store.set_hidden(user, body.name, body.hidden)
+        message = "내 목록에서 숨겼어요." if body.hidden else "다시 보이게 했어요."
+        return ok(message, {"name": body.name, "hidden": body.hidden})
+
+    @app.patch(
+        f"{BASE}/feeds/{{feed_id}}", tags=["Source"], summary="내 출처 켜기·끄기, 확인 시각 바꾸기"
+    )
+    def update_feed(feed_id: str, body: FeedPatch, store: StoreDep, user: UserDep):
+        feed = store.update_feed(feed_id, user, body.model_dump(exclude_none=True))
+        if feed is None:
+            raise ApiError(404, "존재하지 않는 출처입니다.")
+        return ok("출처를 바꿨어요.", {k: feed[k] for k in FEED_VIEW})
+
+    @app.delete(
+        f"{BASE}/feeds/{{feed_id}}", tags=["Source"], summary="내 출처 지우기 (모은 글은 남김)"
+    )
+    def delete_feed(feed_id: str, store: StoreDep, user: UserDep):
+        if not store.delete_feed(feed_id, user):
+            raise ApiError(404, "존재하지 않는 출처입니다.")
+        return ok("출처를 지웠어요. 이미 모은 글은 그대로 남아요.")
 
     @app.post(f"{BASE}/feeds", tags=["Source"], summary="내 출처(RSS) 등록", status_code=201)
     def add_feed(body: FeedIn, store: StoreDep, user: UserDep):
