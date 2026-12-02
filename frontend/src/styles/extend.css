@@ -6,6 +6,8 @@
 .xnav button:disabled{opacity:.45;cursor:default}
 @media (max-width:760px){.xnav button span{display:none}.xnav button{padding:0 9px}}
 @media (max-width:560px){.xnav{margin-right:0}}
+/* 좁은 화면에서 메뉴가 들어갈 자리를 만든다 (시안과 같은 방식) */
+@media (max-width:420px){body:not(.on-landing) .app-header .brand{font-size:0;gap:0}body:not(.on-landing) .top-in{gap:8px;padding:0 14px}body:not(.on-landing) .header-actions{gap:6px}}
 
 /* 확장 화면 공통 */
 body.xpage .wsteps{display:none}
@@ -55,3 +57,48 @@ body.xpage .wsteps{display:none}
 .ws .srcs select{width:auto;display:inline-block;border:1px solid var(--line);border-radius:6px;background:#fff;padding:1px 4px;font-size:12px;color:var(--ink)}
 @media (max-width:760px){.ws .sfgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.ws .arow{grid-template-columns:minmax(0,1fr)}.ws .arow .btn{width:100%}.ws .collect #srcAdd{margin-left:0}}
+
+/* 이번 주 이슈 */
+.ws .xgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.ws .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ws .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ws .kpi span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.ws .kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+.ws .kpi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ws .kpi.hl{background:var(--tint);border-color:#bcd6f7}
+.ws .sub-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ws .sub-h h2{margin:0}
+.ws .sub-h small{font-size:12px;color:var(--muted)}
+.ws .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.ws .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ws .kwrow{display:grid;grid-template-columns:108px minmax(0,1fr) 64px;gap:10px;align-items:center;width:100%;min-height:0;padding:6px 4px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.ws .kwrow:hover,.ws .kwrow.on{background:#f3f6fa}
+.ws .kwrow:active{transform:none}
+.ws .kwrow .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws .kwrow .bars{display:grid;gap:2px}
+.ws .kwrow .bars i{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px}
+.ws .kwrow .ch{font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ws .up{color:var(--ok)}.ws .dn{color:var(--muted)}
+.ws .c-now{background:var(--accent)}.ws .c-prev{background:#b8c1cd}
+.ws .xspark{width:100%;height:150px;display:block;overflow:visible}
+.ws .xspark .gl{stroke:#e8ecf1;stroke-width:1}
+.ws .xspark .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ws .xspark .ar{fill:var(--accent);opacity:.08}
+.ws .xspark .pt{fill:#fff;stroke:var(--accent);stroke-width:2}
+.ws .xspark .hit{fill:transparent;cursor:crosshair}
+.ws .xspark text{font-size:11px;fill:var(--muted);font-family:inherit}
+.ws .xspark text.cur{fill:var(--ink);font-weight:700}
+.ws .hbar{display:grid;grid-template-columns:52px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.ws .hbar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--accent)}
+.ws .hbar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ws .hbar.dv>span:nth-child(2){background:linear-gradient(#cfd6df,#cfd6df) 50% 0/1px 100% no-repeat;min-height:10px}
+.ws .hbar.neg i{background:#b8c1cd;border-radius:4px 0 0 4px}
+.ws .hbar.neg b{color:var(--muted)}
+.ws .reco{background:var(--navy);color:#fff;border-radius:14px;padding:20px 22px;margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ws .reco div{flex:1;min-width:220px}
+.ws .reco small{color:#a9bdd8;font-size:12px;font-weight:600}
+.ws .reco h2{font-size:19px;line-height:1.4;margin:4px 0 0}
+.ws .reco p{font-size:13px;color:#c9d6e8;margin:4px 0 0}
+.ws .reco .btn{border-color:#fff;color:var(--ink)}
+@media (max-width:900px){.ws .xgrid{grid-template-columns:minmax(0,1fr)}.ws .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ws .kwrow{grid-template-columns:84px minmax(0,1fr) 54px}.ws .kpi b{font-size:24px}}

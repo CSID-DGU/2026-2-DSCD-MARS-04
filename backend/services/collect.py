@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 
 from ai.verification.factuality.hybrid.evidence_matcher import get_kiwi
 from backend.core.store import Store, now
+from backend.services import trends
 from backend.services.url_extract import policy_briefing
 from backend.services.url_extract.base import USER_AGENT
 
@@ -233,10 +234,12 @@ def main() -> int:
     try:
         with httpx.Client(timeout=FETCH_TIMEOUT, follow_redirects=True, headers=headers) as c:
             report = run(store, c, slot)
+            failed = set(report["failed"]) & set(PUBLIC_ADAPTERS)
+            trends.compute(store, c, collect_ok=not failed)
     finally:
         store.close()
     print(f"새 글 {report['added']}건, 실패한 출처 {len(report['failed'])}곳")
-    return 1 if set(report["failed"]) & set(PUBLIC_ADAPTERS) else 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

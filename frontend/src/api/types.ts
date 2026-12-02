@@ -70,6 +70,27 @@ export interface FeedList {
   mine: Feed[]
 }
 
+export interface WeekRange {
+  start: string
+  end: string
+  count: number
+}
+
+/** 예약 실행이 하루 한 번 계산해 저장한 이번 주 이슈. 화면은 이 값만 읽는다 */
+export interface WeeklyTrend {
+  computed_at: string
+  this_week: WeekRange
+  last_week: WeekRange
+  top_type: { type: SourceType; count: number } | null
+  last_collected_at: string | null
+  collect_ok: boolean
+  /** 이번 주 많이 나온 키워드와 각 주의 글 수 */
+  keywords: { keyword: string; now: number; prev: number }[]
+  /** 네이버 데이터랩 검색 관심도. weeks: 최근 8주 상대값(최댓값 100), ages: 연령대별 4주 전 대비 증가율(%) */
+  search: Record<string, { periods: string[]; weeks: number[]; ages: (number | null)[] }>
+  search_available: boolean
+}
+
 export interface StartedJob {
   document_id: string
   job_id: string
@@ -134,6 +155,8 @@ export interface CardSyncApi {
   /** 출처만 지운다. 이미 모은 글은 남는다 */
   deleteFeed(id: string): Promise<void>
   hideSource(name: string, hidden: boolean): Promise<void>
+  /** 이번 주 이슈. 아직 집계 전이면 null */
+  weeklyTrend(): Promise<WeeklyTrend | null>
   createDocument(body: DocumentIn): Promise<StartedJob>
   getJob(jobId: string): Promise<Job>
   getDocument(documentId: string): Promise<Document>

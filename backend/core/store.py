@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS sources (
     owner_id TEXT
 );
 CREATE INDEX IF NOT EXISTS sources_collected_at ON sources (collected_at DESC);
+CREATE TABLE IF NOT EXISTS trends (id TEXT PRIMARY KEY, data JSONB NOT NULL);
 CREATE TABLE IF NOT EXISTS user_feeds (
     id TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL,
     url TEXT NOT NULL, check_time TEXT NOT NULL, checked_at TEXT,
@@ -51,6 +52,7 @@ ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_feeds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE hidden_sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trends ENABLE ROW LEVEL SECURITY;
 """
 
 
@@ -231,6 +233,27 @@ class Store:
                 (today, user_id, week, user_id, user_id),
             ).fetchone()
         return {"today_count": row[0], "week_count": row[1], "last_collected_at": row[2]}
+
+    def public_sources_since(self, since: str) -> list[dict]:
+        """트렌드 집계용. 사용자 출처에서 모은 글은 빼고 공개 출처 글만 센다."""
+        with self._pool.connection() as db:
+            rows = db.execute(
+                """SELECT source_type, keywords, collected_at FROM sources
+                   WHERE owner_id IS NULL AND collected_at >= %s""",
+                (since,),
+            ).fetchall()
+        return [{"source_type": r[0], "keywords": r[1], "collected_at": r[2]} for r in rows]
+
+    # trends: 하루 한 번 계산해 둔 이번 주 이슈
+    def save_trend(self, day: str, data: dict) -> None:
+        self._write(
+            """INSERT INTO trends (id, data) VALUES (%s, %s)
+               ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data""",
+            (day, Jsonb(data)),
+        )
+
+    def latest_trend(self) -> dict | None:
+        return self._one("SELECT data FROM trends ORDER BY id DESC LIMIT 1", ())
 
     # user_feeds: 사용자가 등록한 출처
     def add_feed(self, feed: dict) -> dict | None:

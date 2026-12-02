@@ -1,7 +1,7 @@
 /** FastAPI 백엔드(/api/v1) 클라이언트. 응답 형식은 {code, message, data}. */
 import { supabase } from '../lib/supabase'
 import type { Card, CardFields, Document, ExportRecord, Job } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type MaterialList, type MyDocument, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type MaterialList, type MyDocument, type SourceOption, type StartedJob, type WeeklyTrend } from './types'
 
 interface Envelope<T> {
   code: number
@@ -79,6 +79,11 @@ export function createHttpApi(base: string): CardSyncApi {
     updateFeed: (id, body) => call<Feed>(`/feeds/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
     deleteFeed: (id) => call<void>(`/feeds/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     hideSource: (name, hidden) => call<void>('/feeds/hidden', { method: 'PUT', body: JSON.stringify({ name, hidden }) }),
+    weeklyTrend: () =>
+      call<WeeklyTrend>('/trends/weekly').catch((e) => {
+        if (e instanceof ApiError && e.code === 404) return null
+        throw e
+      }),
     createDocument: (body: DocumentIn) =>
       call<StartedJob>('/documents', { method: 'POST', body: JSON.stringify(body) }),
     getJob: (jobId) => call<Job>(`/jobs/${jobId}`),

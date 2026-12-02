@@ -229,6 +229,13 @@ def register(app: FastAPI) -> None:
         view = {k: feed[k] for k in FEED_VIEW}
         return ok("출처를 등록했어요. 다음 수집부터 반영돼요.", view, 201)
 
+    @app.get(f"{BASE}/trends/weekly", tags=["Trend"], summary="이번 주 이슈: 저장된 주간 집계")
+    def weekly_trend(store: StoreDep, _: UserDep):
+        data = store.latest_trend()
+        if data is None:
+            raise ApiError(404, "아직 집계한 결과가 없어요.")
+        return ok("이번 주 이슈를 조회했습니다.", data)
+
     @app.get(f"{BASE}/jobs/{{job_id}}", tags=["Job"], summary="작업 상태 조회")
     def get_job(job_id: str, store: StoreDep, user: UserDep):
         job = store.get_job(job_id, user)

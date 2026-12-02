@@ -23,7 +23,7 @@ def store():
     with psycopg.connect(url) as db:
         db.execute(
             "DROP TABLE IF EXISTS documents, cards, checks, jobs, sources, user_feeds,"
-            " hidden_sources"
+            " hidden_sources, trends"
         )
     s = Store(url)
     yield s
