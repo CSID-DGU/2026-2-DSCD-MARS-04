@@ -2,9 +2,9 @@
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
 
-const DELAY = { analysis: 2000, generation: 4000, check: 3000 }
+const DELAY = { analysis: 5000, generation: 9000, check: 5000 }
 const STAGES: Record<Job['kind'], string[]> = {
   analysis: ['split', 'analysis', 'titles'],
   generation: ['cards', 'images', 'layout'],
@@ -103,6 +103,14 @@ export function createMockApi(): CardSyncApi {
       if (!s) return null
       return { text: s.document.sentences.map((x) => x.text).join('\n'), title: s.document.source.title, source_url: s.document.source.source_url, source_name: s.document.source.source_name, license: s.document.source.license }
     },
+    // 샘플 모드: 목록에 있는 기사 주소만 본문을 돌려준다
+    extractSource: async (url: string): Promise<ExtractedSource> => {
+      const id = url.split('newsId=')[1]?.split('&')[0]
+      const s = SAMPLES.find((x) => id && (x.document.source.source_url ?? '').includes(`newsId=${id}`))
+      if (!s) throw new ApiError(422, '샘플 모드에서는 최근 정책브리핑 목록의 기사만 가져올 수 있어요.')
+      const text = s.document.sentences.map((x) => x.text).join('\n')
+      return { source_url: s.document.source.source_url ?? url, source_name: '대한민국 정책브리핑', title: s.document.source.title ?? '', text, published: s.document.source.date ?? null, char_count: text.length }
+    },
     createDocument: async (body: DocumentIn) => {
       const text = body.text.trim()
       if (!text) throw new ApiError(400, '원문이 비어 있습니다.')
@@ -166,6 +174,11 @@ export function createMockApi(): CardSyncApi {
           const check = { ...resolveCheck(s, c), card_version: c.version }
           c.check = check
           c.status = check.verdict
+          // 숫자 규칙에 걸리면 원문과 일치했던 생성 직후 문구를 수정안으로 낸다
+          const original = s.sample.cards.find((x) => x.card_id === c.card_id)
+          const passed = original && s.sample.checks[c.card_id]?.verdict === 'ok'
+          if (check.by === 'rule' && check.verdict === 'bad' && passed && !(c.repair && !sameFields({ ...c, ...c.repair.fields }, c)))
+            c.repair = { fields: pickFields(original), check: { ...s.sample.checks[c.card_id], card_id: c.card_id } }
         }
       })
       return { job_id: job.job_id, card_ids: targets.map((c) => c.card_id) }

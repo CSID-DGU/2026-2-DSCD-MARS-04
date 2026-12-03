@@ -17,6 +17,7 @@ from backend.core.auth import UserDep
 from backend.core.logging import RequestLogMiddleware, configure_logging
 from backend.core.responses import ApiError, api_error_handler, ok, validation_error_handler
 from backend.core.store import Store
+from backend.services import url_extract
 from backend.services import workflow as wf
 from backend.services.pipeline import Pipeline, RepoPipeline
 
@@ -75,6 +76,10 @@ class DocumentIn(BaseModel):
     license: str | None = None
 
 
+class SourceUrlIn(BaseModel):
+    url: str
+
+
 class SelectionIn(BaseModel):
     required_group_ids: list[str]
 
@@ -111,6 +116,19 @@ def register(app: FastAPI) -> None:
         )
         data = {"document_id": doc["document_id"], "job_id": job["job_id"], "status": "analyzing"}
         return ok("원문 분석을 시작했습니다.", data, 202)
+
+    @app.post(
+        f"{BASE}/sources/extract",
+        tags=["Document"],
+        summary="기사 주소에서 제목·본문 가져오기 (베타)",
+    )
+    def extract_source(body: SourceUrlIn, _: UserDep):
+        # 로그인한 사용자만 쓴다. 가져온 본문은 저장하지 않고 돌려주기만 한다
+        try:
+            got = url_extract.extract(body.url)
+        except url_extract.ExtractError as error:
+            raise ApiError(error.code, str(error)) from error
+        return ok("본문을 가져왔습니다. 내용을 확인한 뒤 분석을 시작해 주세요.", got.to_dict())
 
     @app.get(f"{BASE}/jobs/{{job_id}}", tags=["Job"], summary="작업 상태 조회")
     def get_job(job_id: str, store: StoreDep, user: UserDep):
