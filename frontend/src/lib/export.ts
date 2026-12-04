@@ -33,6 +33,15 @@ async function inlineImages(card: Card): Promise<Card> {
   return c
 }
 
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((r, j) => {
+    const fr = new FileReader()
+    fr.onload = () => r(String(fr.result))
+    fr.onerror = () => j(fr.error)
+    fr.readAsDataURL(blob)
+  })
+}
+
 export async function cardToPngBlob(card: Card, index: number, total: number, sourceName?: string): Promise<Blob> {
   const inlined = await inlineImages(card)
   const logo = await toDataUrl('/logo.svg')

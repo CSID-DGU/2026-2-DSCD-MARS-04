@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import CardFrame from '../components/card/CardFrame'
 import { sourceLabel } from '../components/card/util'
 import Bar from '../components/common/Bar'
 import Icon from '../components/common/Icon'
 import type { Workflow } from '../hooks/useWorkflow'
-import { cardToPngBlob, saveBlob } from '../lib/export'
+import { blobToDataUrl, cardToPngBlob, saveBlob } from '../lib/export'
+
+// 인스타그램 캐러셀은 문서상 20장까지지만 서버와 같게 10장으로 제한한다
+const IG_MAX = 10
 
 export default function DownloadView({ wf }: { wf: Workflow }) {
   const n = wf.cards.length
@@ -14,6 +17,22 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
   const key = wf.document!.document_id
   const sourceName = sourceLabel(wf.document!.source)
   const mid = (n - 1) / 2
+  const src = wf.document!.source
+  const caption = [src.title ?? wf.cards[0]?.title ?? '', `출처: ${sourceName}${src.source_url ? `\n${src.source_url}` : ''}`].filter(Boolean).join('\n\n')
+  const blocked = un
+    ? `${un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 원문과 맞춰 보기를 마치면 올릴 수 있어요.`
+    : n > IG_MAX
+      ? `인스타그램에는 카드 ${IG_MAX}장까지 올릴 수 있어요.`
+      : ''
+  const [ig, setIg] = useState<'loading' | 'off' | 'ready' | 'confirm' | 'sending' | 'done'>('loading')
+  const [igMsg, setIgMsg] = useState('')
+
+  useEffect(() => {
+    wf.instagramReady()
+      .then((on) => setIg(on ? 'ready' : 'off'))
+      .catch(() => setIg('off'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wf.mode])
 
   const toast = (t: string, keep = false) => {
     setMsg(t)
@@ -53,6 +72,22 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
       toast('출처 기록을 저장했어요')
     } catch (e) {
       toast(e instanceof Error ? e.message : '기록을 만들지 못했어요.')
+    }
+  }
+
+  const publish = async () => {
+    setIg('sending')
+    setIgMsg('')
+    try {
+      const images = []
+      for (let i = 0; i < n; i++) images.push(await blobToDataUrl(await cardToPngBlob(wf.cards[i], i, n, sourceName)))
+      const res = await wf.publishInstagram(images, caption)
+      if (res.status === 'not_connected') return setIg('off')
+      setIgMsg(res.status === 'demo' ? '예시 모드라 실제로 올리지 않았어요.' : '인스타그램에 올렸어요.')
+      setIg('done')
+    } catch (e) {
+      setIgMsg(e instanceof Error ? e.message : '올리지 못했어요. 다시 시도해 주세요.')
+      setIg('ready')
     }
   }
 
@@ -97,6 +132,48 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
           </button>
         </div>
         <p className="hint">카드를 하나만 받으려면 위에 펼쳐진 카드를 눌러 주세요.</p>
+        {ig !== 'loading' ? (
+          <section className="igpost" aria-labelledby="ig-title">
+            <h2 id="ig-title">인스타그램에 올리기</h2>
+            {ig === 'off' ? (
+              <p className="sub">인스타그램 계정을 연결하면 바로 올릴 수 있어요.</p>
+            ) : ig === 'confirm' || ig === 'sending' ? (
+              <div className="igconfirm">
+                <p>
+                  카드 <b>{n}장</b>이 아래 캡션과 함께 올라가요. 올린 뒤에는 인스타그램에서 지워야 해요.
+                </p>
+                <pre>{caption}</pre>
+                <div className="igbtns">
+                  <button className="btn" disabled={ig === 'sending'} onClick={() => setIg('ready')}>
+                    취소
+                  </button>
+                  <button className="btn primary" disabled={ig === 'sending'} onClick={publish}>
+                    {ig === 'sending' ? '올리는 중…' : `카드 ${n}장 올리기`}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {blocked ? (
+                  <span className="warnline">
+                    <Icon name="alert" />
+                    {blocked}
+                  </span>
+                ) : null}
+                {ig === 'done' ? (
+                  <p className="sub">{igMsg}</p>
+                ) : (
+                  <>
+                    <button className="btn primary" disabled={Boolean(blocked)} onClick={() => setIg('confirm')}>
+                      인스타그램에 올리기
+                    </button>
+                    {igMsg ? <p className="sub">{igMsg}</p> : null}
+                  </>
+                )}
+              </>
+            )}
+          </section>
+        ) : null}
       </div>
       <div className={`wtoast ${msg ? 'on' : ''}`} role="status">
         {msg}

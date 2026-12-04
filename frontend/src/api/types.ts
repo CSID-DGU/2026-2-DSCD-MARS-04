@@ -138,9 +138,15 @@ export class ApiError extends Error {
   }
 }
 
+/** not_connected: 계정·저장소 연결 전, demo: 예시 모드라 실제로 올리지 않음 */
+export interface InstagramResult {
+  status: 'published' | 'not_connected' | 'demo'
+  media_id?: string
+}
+
 export interface CardSyncApi {
   readonly mode: 'http' | 'mock'
-  health(): Promise<{ status: string; openai_key_configured: boolean }>
+  health(): Promise<{ status: string; openai_key_configured: boolean; instagram_connected?: boolean }>
   /** 원문 입력 화면의 추천 목록 (mock은 샘플, http는 빈 목록) */
   sources(): Promise<SourceOption[]>
   /** 추천 목록에서 고른 원문의 본문 텍스트 (http는 없음) */
@@ -167,6 +173,8 @@ export interface CardSyncApi {
   patchCard(documentId: string, cardId: string, expectedVersion: number, fields: Partial<CardFields>, origin?: EditOrigin): Promise<Card>
   createChecks(documentId: string, cardIds?: string[]): Promise<{ job_id: string; card_ids: string[] }>
   record(documentId: string): Promise<ExportRecord>
+  /** 카드 PNG(data URL)를 순서대로 보낸다. 서버가 검수 통과를 다시 확인한다 */
+  publishInstagram(documentId: string, images: string[], caption: string): Promise<InstagramResult>
   /** 로그인한 사용자 본인이 최근 만든 카드뉴스와 고친 기록 */
   myDocuments(): Promise<MyDocument[]>
 }

@@ -1,7 +1,7 @@
 /** FastAPI 백엔드(/api/v1) 클라이언트. 응답 형식은 {code, message, data}. */
 import { supabase } from '../lib/supabase'
 import type { Card, CardFields, Document, ExportRecord, Job } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type MaterialList, type MyDocument, type SourceOption, type StartedJob, type WeeklyTrend } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type InstagramResult, type MaterialList, type MyDocument, type SourceOption, type StartedJob, type WeeklyTrend } from './types'
 
 interface Envelope<T> {
   code: number
@@ -105,6 +105,8 @@ export function createHttpApi(base: string): CardSyncApi {
     createChecks: (id, cardIds) =>
       call(`/documents/${id}/checks`, { method: 'POST', body: JSON.stringify(cardIds ? { card_ids: cardIds } : {}) }),
     myDocuments: async () => (await call<{ documents: MyDocument[] }>('/me/documents')).documents,
+    publishInstagram: (id, images, caption) =>
+      call<InstagramResult>(`/documents/${id}/instagram`, { method: 'POST', body: JSON.stringify({ images, caption }) }),
     record: async (id) => {
       const r = await call<ExportRecord>(`/documents/${id}/record`)
       return { ...r, cards: r.cards.map(normalizeCard) }
