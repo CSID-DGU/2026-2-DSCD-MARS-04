@@ -34,6 +34,8 @@
 원문을 문장 단위로 나누고 **LLM으로 정보 묶음**을 만든 뒤, 제작자가 고른 묶음과 레이아웃에 맞춰 **카드 문구를 생성**합니다.
 생성한 문구는 다시 원문 근거와 비교해 **사실성**(원문과 다른 내용이 있는지)과 **완전성**(빠진 정보가 있는지)을 검사하고, 문제가 있는 문구에는 **근거 문장과 수정안**을 함께 보여 줍니다.
 
+원문은 직접 붙여 넣거나, 하루 두 번 자동으로 모은 보도자료와 공지문(**오늘의 소재**)에서 고를 수 있습니다. 검수를 마친 카드뉴스는 PNG와 출처 기록으로 저장하거나 **인스타그램에 바로 게시**합니다.
+
 검사기 성능은 사람이 정답을 표시한 **mFACE 공개 데이터셋**으로 측정하고, 문구에 일부러 오류를 넣는 **변형 테스트**와 상용 AI 카드뉴스 제작 서비스 **망고보드와의 비교**로도 평가합니다.
 
 서비스는 **React** 프론트엔드와 **FastAPI** 백엔드로 구성했으며, 백엔드는 **AWS EC2**에 **Docker**로, 프론트엔드는 **Vercel**에 배포했습니다.
@@ -74,13 +76,7 @@
 
 CardSync에서는 카드뉴스를 만드는 과정 안에서 원문과 대조하는 검수까지 함께 합니다.
 
-| 단계 | 사용자가 하는 일 | 시스템이 하는 일 |
-| --- | --- | --- |
-| 1. 원문 입력 | 원문을 붙여 넣습니다. | 문장을 나누고 정보 묶음을 만듭니다. |
-| 2. 정보 선택 | 카드에 담을 정보 묶음을 고릅니다. | 묶음별 요약과 근거 문장을 보여 줍니다. |
-| 3. 카드 생성, 편집 | 카드 문구를 확인하고 고칩니다. | 레이아웃을 고르고 카드 문구를 생성합니다. |
-| 4. 검수 | 문제 문구와 근거 원문을 확인합니다. | 사실성, 완전성을 검사하고 수정안을 제시합니다. |
-| 5. 저장 | 미리보기 후 내려받습니다. | 카드 이미지와 검수 기록을 내보냅니다. |
+<img src="docs/images/readme/service-flow.png" alt="서비스 흐름: 오늘의 소재, 원문 넣기, 이야기 고르기, 카드 다듬기, 원문과 맞춰 보기, 미리보기, 저장과 인스타그램 게시" width="100%" />
 
 **검증 범위:** CardSync가 확인하는 것은 카드 문구가 입력한 원문의 뜻을 그대로 옮겼는지(**원문 충실성**)입니다. 원문 내용이 사실인지 외부 자료와 대조하는 팩트체크는 하지 않습니다.
 
@@ -185,9 +181,13 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 | `cards` | 원문에서 만든 카드 1장, `ord`는 카드 순서 | `id` | 원문 1 : 카드 N |
 | `checks` | 카드 버전마다의 사실성, 완전성 판정 | `card_id`, `card_version` | 카드 1 : 검사 결과 N |
 | `jobs` | 분석, 카드 생성, 검사 작업의 진행 상태 | `id` | 원문 1 : 작업 N |
+| `sources` | 오늘의 소재로 모은 글 (출처, 제목, 본문, 키워드, 이용 조건) | `id` | `owner_id`가 비어 있으면 공용 출처 글, 있으면 그 사용자가 등록한 출처의 글 |
+| `user_feeds` | 사용자가 등록한 출처와 확인 시각 | `id` | 사용자 1 : 출처 N (`user_id`, `url` 중복 불가) |
+| `hidden_sources` | 사용자가 목록에서 숨긴 공용 출처 (수집은 계속됨) | `user_id`, `name` | 사용자 1 : 숨긴 출처 N |
 
 - 행의 내용은 `data`(JSONB) 한 칸에 담고, 조회 조건에 쓰는 열만 따로 둡니다.
 - 테이블 사이 관계는 DB 외래 키 없이 코드에서 `document_id`, `card_id`로 잇는 논리적 관계입니다.
+- 이 밖에 키워드 집계용 `trends` 테이블이 있으며, 화면 공개 전이라 ERD에서는 뺐습니다.
 - Supabase가 public 테이블을 Data API로 노출하므로 모든 테이블에 RLS(행 수준 보안)를 켜 둡니다.
 
 ### 6.2 기술 스택
@@ -198,8 +198,9 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 | Backend | ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-2-E92063?logo=pydantic&logoColor=white) | AI 파이프라인과 같은 언어로 API 제공, 입출력 스키마 검증 |
 | LLM | ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4.1%20mini%20%7C%20GPT--6-412991?logo=openai&logoColor=white) | 정보 묶음 생성과 요약, 카드 생성, 사실성과 완전성 판정 |
 | NLP | ![Hugging Face](https://img.shields.io/badge/Transformers-KLUE--RoBERTa%20NLI-FFD21E?logo=huggingface&logoColor=black) ![PyTorch](https://img.shields.io/badge/PyTorch-NLI%20추론-EE4C2C?logo=pytorch&logoColor=white) ![Kiwi](https://img.shields.io/badge/Kiwi-형태소%20분석-5C6BC0) | 하이브리드 사실성 검사기의 근거 문장 매칭과 함의 판정 |
-| Database, Auth | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%7C%20DB-3FCF8E?logo=supabase&logoColor=white) | 원문, 카드, 검사 기록 저장, Google 로그인 |
-| External API | ![Unsplash](https://img.shields.io/badge/Unsplash-API-000000?logo=unsplash&logoColor=white) | 카드 배경 사진 검색 |
+| Database, Auth | ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-Auth%20%7C%20DB%20%7C%20Storage-3FCF8E?logo=supabase&logoColor=white) | 원문, 카드, 검사 기록, 수집한 소재 저장, Google 로그인, 게시용 카드 이미지 보관 |
+| External API | ![Unsplash](https://img.shields.io/badge/Unsplash-API-000000?logo=unsplash&logoColor=white) ![Instagram](https://img.shields.io/badge/Instagram-Graph%20API-E4405F?logo=instagram&logoColor=white) ![정책브리핑](https://img.shields.io/badge/%EC%A0%95%EC%B1%85%EB%B8%8C%EB%A6%AC%ED%95%91-Open%20API-0B4EA2) | 카드 배경 사진 검색, 인스타그램 게시, 보도자료 수집 |
+| Collection | ![trafilatura](https://img.shields.io/badge/trafilatura-%EB%B3%B8%EB%AC%B8%20%EC%B6%94%EC%B6%9C-4B5563) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-%EC%A0%95%EA%B8%B0%20%EC%88%98%EC%A7%91-2088FF?logo=githubactions&logoColor=white) | 주소로 본문 가져오기, 하루 두 번 소재 수집 |
 | Infra | ![AWS](https://img.shields.io/badge/AWS-EC2-FF9900?logo=amazonwebservices&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![Caddy](https://img.shields.io/badge/Caddy-2-1F88C0?logo=caddy&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?logo=vercel&logoColor=white) | 백엔드 컨테이너 운영과 HTTPS, 프론트엔드 배포 |
 | Evaluation, CI | ![promptfoo](https://img.shields.io/badge/promptfoo-0.125-FF6F00) ![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white) ![Ruff](https://img.shields.io/badge/Ruff-lint-D7FF64?logo=ruff&logoColor=black) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white) | 판정 회귀 테스트, 단위 테스트, 린트, 자동 배포 |
 
@@ -213,6 +214,10 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
   <tr>
     <td width="50%"><img src="docs/images/readme/feature-3.jpg" alt="원문 대조 검증: 카드 문구를 원문과 맞춰 보고 달라진 문구와 빠진 정보를 찾아 수정안을 제안" /></td>
     <td width="50%"><img src="docs/images/readme/feature-4.jpg" alt="미리보기 및 저장: 인스타그램 화면처럼 미리 보고 4:5 PNG와 출처 기록을 저장" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/feature-5.jpg" alt="오늘의 소재: 보도자료와 공지문을 하루 두 번 자동으로 모으고, 고른 글로 바로 카드 만들기를 시작" /></td>
+    <td width="50%"><img src="docs/images/readme/feature-6.jpg" alt="인스타그램 게시: 검수를 마친 카드뉴스를 최대 20장까지 출처가 담긴 캡션과 함께 인스타그램에 게시" /></td>
   </tr>
 </table>
 
@@ -251,7 +256,7 @@ VITE_API_MODE=mock npm run dev
 ├── experiments/         # promptfoo 판정 회귀 테스트, 분석 스크립트
 ├── tests/               # pytest
 ├── Dockerfile, docker-compose.yml, Caddyfile
-└── .github/             # CI, 배포 워크플로, 이슈와 PR 템플릿
+└── .github/             # CI, 배포, 소재 수집 워크플로, 이슈와 PR 템플릿
 ```
 
 ---
