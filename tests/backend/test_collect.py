@@ -180,7 +180,7 @@ def test_feed_update_and_delete_only_by_owner(store):
         "enabled": False,
         "check_time": "pm",
     }
-    assert client.patch(f"{BASE}/feeds/{feed_id}", json={"check_time": "x"}).status_code == 422
+    assert client.patch(f"{BASE}/feeds/{feed_id}", json={"check_time": "x"}).status_code == 400
     assert client.delete(f"{BASE}/feeds/{feed_id}").status_code == 200
     assert client.get(f"{BASE}/feeds").json()["data"]["mine"] == []
     assert client.delete(f"{BASE}/feeds/{feed_id}").status_code == 404
