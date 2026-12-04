@@ -6,8 +6,8 @@ import Icon from '../components/common/Icon'
 import type { Workflow } from '../hooks/useWorkflow'
 import { blobToDataUrl, cardToPngBlob, saveBlob } from '../lib/export'
 
-// 인스타그램 캐러셀은 문서상 20장까지지만 서버와 같게 10장으로 제한한다
-const IG_MAX = 10
+// 서버와 같은 인스타그램 캐러셀 한도
+const IG_MAX = 20
 
 export default function DownloadView({ wf }: { wf: Workflow }) {
   const n = wf.cards.length
