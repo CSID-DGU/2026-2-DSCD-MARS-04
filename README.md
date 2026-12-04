@@ -187,6 +187,7 @@ mFACE 정답 기준, 변형 테스트 정답, 망고보드 비교 채점 기준�
 | `user_feeds` | 사용자가 등록한 출처와 확인 시각 | `id` | 사용자 1 : 출처 N (`user_id`, `url` 중복 불가) |
 | `hidden_sources` | 사용자가 목록에서 숨긴 공용 출처 (수집은 계속됨) | `user_id`, `name` | 사용자 1 : 숨긴 출처 N |
 
+- 색은 쓰임새를 나타냅니다. 파랑은 카드뉴스 제작(`documents`, `cards`, `checks`), 보라는 작업 진행(`jobs`), 초록은 오늘의 소재(`sources`, `user_feeds`, `hidden_sources`)입니다.
 - 행의 내용은 `data`(JSONB) 한 칸에 담고, 조회 조건에 쓰는 열만 따로 둡니다.
 - 테이블 사이 관계는 DB 외래 키 없이 코드에서 `document_id`, `card_id`로 잇는 논리적 관계입니다.
 - 이 밖에 키워드 집계용 `trends` 테이블이 있으며, 화면 공개 전이라 ERD에서는 뺐습니다.
