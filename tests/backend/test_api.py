@@ -167,12 +167,17 @@ def generated(client, ids=("G1", "G3")):
 
 def test_health_and_layouts(make_client, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("INSTAGRAM_ACCESS_TOKEN", raising=False)
     client, _ = make_client()
     body = client.get(f"{BASE}/health").json()
     assert body == {
         "code": 200,
         "message": "서버가 정상입니다.",
-        "data": {"status": "ok", "openai_key_configured": False},
+        "data": {
+            "status": "ok",
+            "openai_key_configured": False,
+            "instagram_connected": False,
+        },
     }
     layouts = client.get(f"{BASE}/layouts").json()["data"]
     assert layouts["layouts"]["body"]["fields"]["body"]["max_chars"] == 110
@@ -725,3 +730,30 @@ def test_dev_user_only_with_local_db(monkeypatch):
     with pytest.raises(ApiError) as err:
         auth.current_user(None)
     assert err.value.code == 401
+
+
+def test_my_documents_lists_fix_with_edit_origin(make_client):
+    client, _ = make_client()
+    doc_id = generated(client)
+    url = f"{BASE}/documents/{doc_id}/cards/C2"
+    client.patch(url, json={"expected_version": 1, "body": "매월 999만 원을 줍니다."})
+    client.post(f"{BASE}/documents/{doc_id}/checks")  # C2 다름, C3 일치
+    fix = {"expected_version": 2, "body": "매월 10만 원을 저축합니다.", "edit_origin": "ai"}
+    client.patch(url, json=fix)
+    client.post(f"{BASE}/documents/{doc_id}/checks", json={"card_ids": ["C2"]})  # C2 일치
+
+    [doc] = client.get(f"{BASE}/me/documents").json()["data"]["documents"]
+    assert doc["document_id"] == doc_id and doc["card_count"] == 4
+    assert doc["remaining"] == [] and doc["unchecked"] == 0
+    [f] = doc["fixes"]
+    assert (f["card_id"], f["field_path"], f["type"]) == ("C2", "body", "수치 변경")
+    assert f["after"] == "매월 10만 원을 저축합니다." and f["origin"] == "ai"
+    bad = {"expected_version": 3, "title": "x", "edit_origin": "bot"}
+    assert client.patch(url, json=bad).status_code == 400
+
+
+def test_my_documents_only_own(make_client):
+    client, _ = make_client()
+    generated(client)
+    client.app.dependency_overrides[current_user] = lambda: "someone-else"
+    assert client.get(f"{BASE}/me/documents").json()["data"]["documents"] == []

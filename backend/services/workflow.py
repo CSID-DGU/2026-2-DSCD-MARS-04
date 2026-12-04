@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections import defaultdict
 from typing import Any
 
 from pydantic import ValidationError
@@ -398,6 +399,10 @@ def update_card(store: Store, document_id: str, card_id: str, body: dict, layout
     if expected != card["version"]:
         raise ApiError(409, "다른 곳에서 먼저 수정했습니다. 새로 고친 뒤 다시 시도하세요.")
     edit_source = body.get("edit_source", MANUAL)
+    # 재검사 횟수 정책(edit_source)과 별개로, 고친 기록용으로 누가 바꿨는지만 남긴다
+    edit_origin = body.get("edit_origin", "manual")
+    if edit_origin not in ("ai", "manual"):
+        raise ApiError(400, "edit_origin은 'ai' 또는 'manual'이어야 합니다.")
     if edit_source not in (AI_REPAIR, MANUAL):
         raise ApiError(400, "edit_source는 'ai_repair' 또는 'manual'이어야 합니다.")
     if edit_source == AI_REPAIR and not can_apply_ai_repair(card.get("ai_recheck_count", 0)):
@@ -428,6 +433,7 @@ def update_card(store: Store, document_id: str, card_id: str, body: dict, layout
         ai_recheck_count=card.get("ai_recheck_count", 0),
         manual_final_check_used=card.get("manual_final_check_used", False),
         pending_edit_source=edit_source,
+        edit_origin=edit_origin,
     )
     store.save_card(card)
     view = card_view(store, card)
@@ -610,6 +616,7 @@ def _card_check(card, fact, completeness, feedback, result, checked_at) -> dict:
         "factuality_status": fact["status"],
         "issues": issues,
         "completeness": cover_issues,
+        "checked_fields": [f["field_path"] for f in fact["fields"]],
         "repair_fields": _repair_fields(card, suggested),
         "feedback": [i for i in feedback if cid in i.get("card_ids", [])],
         "checker": f"{CARD_CHECKER_NAME}/{result.get('model', '')}",
@@ -640,6 +647,94 @@ def _repair_fields(card: dict, suggested: dict[str, str]) -> dict | None:
                 side["value"] = text.strip()
             out[path] = side
     return out or None
+
+
+# ---------------- 내 카드뉴스 ----------------
+
+
+def _field_text(card: dict, path: str) -> str:
+    if path.startswith("items["):
+        items = card.get("items") or []
+        i = int(path[6:-1])
+        return items[i] if 0 <= i < len(items) else ""
+    if path in ("left", "right"):
+        side = card.get(path) or {}
+        return f"{side.get('label', '')} — {side.get('value', '')}".strip(" —")
+    return card.get(path) or ""
+
+
+def my_documents(docs: list[dict], cards: list[dict], checks: list[tuple[str, dict]]) -> list[dict]:
+    """최근 만든 카드뉴스와 문구(title, body, items[i] …) 단위 남은 일·고친 기록.
+
+    - 남은 문구: 카드의 마지막 검사에서 문제로 잡힌 문구
+    - 고친 문구: 검사에서 잡혔다가, 그 문구를 다시 검사한 뒤 검사에서 잡히지 않은 문구
+    """
+    history: dict[str, list[dict]] = defaultdict(list)
+    for card_id, check in checks:
+        history[card_id].append(check)
+    by_doc: dict[str, list[dict]] = defaultdict(list)
+    for card in cards:
+        by_doc[card["document_id"]].append(card)
+    made = sorted(
+        (d for d in docs if by_doc[d["document_id"]]),
+        key=lambda d: d.get("created_at") or "",
+        reverse=True,
+    )
+    out = []
+    for d in made[:5]:
+        remaining, fixes, unchecked = [], [], 0
+        for card in by_doc[d["document_id"]]:
+            hist = history.get(card["db_id"], [])
+            if card.get("sids") and (not hist or hist[-1].get("card_version") != card["version"]):
+                unchecked += 1
+            flagged: dict[str, dict] = {}
+            for k in hist:
+                found = {i["field_path"]: i for i in k.get("issues", []) if i.get("field_path")}
+                paths = k.get("checked_fields")
+                for p in list(flagged):
+                    # 옛 기록은 검사한 문구 목록이 없어 카드가 일치일 때만 고친 것으로 본다
+                    seen = p in paths if paths is not None else k.get("verdict") == "ok"
+                    if p in found or not seen:
+                        continue
+                    i = flagged.pop(p)
+                    # shortcut: 검사 기록에 고친 뒤 문구가 없어 지금 문구를 쓴다.
+                    # 그 뒤 또 고쳤으면 다를 수 있다. 정확해야 하면 검사 기록에 문구를 남긴다
+                    fix = {
+                        "card_id": card["card_id"],
+                        "field_path": p,
+                        "type": i.get("type") or "",
+                        "before": i.get("card_span") or "",
+                        "after": _field_text(card, p),
+                        "at": k.get("checked_at"),
+                    }
+                    # 카드에는 마지막 수정 방식만 남으므로 지금 버전을 검사한 기록일 때만 붙인다
+                    if k.get("card_version") == card["version"] and card.get("edit_origin"):
+                        fix["origin"] = card["edit_origin"]
+                    fixes.append(fix)
+                for p, i in found.items():
+                    flagged[p] = i | {"at": k.get("checked_at")}
+            remaining += [
+                {
+                    "card_id": card["card_id"],
+                    "field_path": p,
+                    "type": i.get("type") or "",
+                    "text": i.get("card_span") or "",
+                    "at": i["at"],
+                }
+                for p, i in flagged.items()
+            ]
+        out.append(
+            {
+                "document_id": d["document_id"],
+                "title": (d.get("source") or {}).get("title") or "제목 없음",
+                "created_at": d.get("created_at"),
+                "card_count": len(by_doc[d["document_id"]]),
+                "unchecked": unchecked,
+                "remaining": remaining,
+                "fixes": sorted(fixes, key=lambda f: f["at"] or ""),
+            }
+        )
+    return out
 
 
 # ---------------- 내보내기 ----------------

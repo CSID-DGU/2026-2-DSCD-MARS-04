@@ -1,13 +1,12 @@
-"""정책브리핑 본문 가져오기 테스트. 실제 사이트에 접속하지 않고 가짜 HTML과 가짜 응답으로 돈다."""
+"""정책브리핑 전용 규칙 테스트. 실제 사이트에 접속하지 않고 가짜 HTML로 돈다.
 
-import httpx
+페이지를 여는 부분(리다이렉트, 크기 제한 등)은 test_url_extract.py 에서 본다.
+"""
+
 import pytest
-from fastapi.testclient import TestClient
 
-from backend.core.auth import current_user
-from backend.main import BASE, create_app
-from backend.services import korea_kr
-from backend.services.korea_kr import ExtractError, extract, normalize_url, parse
+from backend.services.url_extract.base import ExtractError, UnsupportedPage
+from backend.services.url_extract.policy_briefing import normalize_url, parse
 
 URL = "https://www.korea.kr/news/policyNewsView.do?newsId=148973764"
 BODY = (
@@ -34,7 +33,7 @@ PAGE = f"""<html><head>
 </body></html>"""
 
 
-def test_normalize_url_accepts_korea_kr_article():
+def test_normalize_url_accepts_policy_briefing_article():
     assert normalize_url(URL) == URL
     mobile = "http://m.korea.kr/news/policyNewsView.do?newsId=148973764&pageIndex=2"
     assert normalize_url(mobile) == URL
@@ -95,7 +94,7 @@ def test_parse_press_release_viewer_is_not_supported():
         "<iframe id='content_press' src='/docViewer/iframe_skin/doc.html?fn=abc'></iframe>"
         f"</div><div class='reply'><p>{BODY}</p></div></body></html>"
     )
-    with pytest.raises(ExtractError) as info:
+    with pytest.raises(UnsupportedPage) as info:
         parse(page, URL)
     assert info.value.code == 422
     assert "문서 뷰어" in str(info.value)
@@ -105,68 +104,3 @@ def test_parse_without_body_fails():
     with pytest.raises(ExtractError) as info:
         parse("<html><body><p>짧은 글</p></body></html>", URL)
     assert info.value.code == 422
-
-
-def client_with(handler):
-    return httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
-
-
-def test_extract_fetches_and_parses():
-    seen = []
-
-    def handler(request):
-        seen.append(str(request.url))
-        return httpx.Response(200, text=PAGE, headers={"content-type": "text/html; charset=utf-8"})
-
-    got = extract(
-        "https://m.korea.kr/news/policyNewsView.do?newsId=148973764", client_with(handler)
-    )
-    assert seen == [URL]
-    assert got.to_dict()["source_name"] == "대한민국 정책브리핑"
-    assert got.to_dict()["char_count"] == len(got.text)
-
-
-def test_extract_refuses_redirect_to_other_site():
-    def handler(request):
-        if request.url.host == "www.korea.kr":
-            return httpx.Response(302, headers={"location": "https://example.com/x"})
-        return httpx.Response(200, text=PAGE)
-
-    with pytest.raises(ExtractError) as info:
-        extract(URL, client_with(handler))
-    assert info.value.code == 502
-
-
-def test_extract_reports_missing_article():
-    with pytest.raises(ExtractError) as info:
-        extract(URL, client_with(lambda request: httpx.Response(404)))
-    assert info.value.code == 502
-
-
-def test_extract_refuses_too_large_page(monkeypatch):
-    monkeypatch.setattr(korea_kr, "MAX_BYTES", 100)
-    with pytest.raises(ExtractError):
-        extract(URL, client_with(lambda request: httpx.Response(200, text=PAGE)))
-
-
-@pytest.fixture
-def api(monkeypatch):
-    app = create_app(store=object(), pipeline=object())
-    app.dependency_overrides[current_user] = lambda: "tester"
-    return TestClient(app)
-
-
-def test_api_returns_extracted_text(api, monkeypatch):
-    monkeypatch.setattr(korea_kr, "extract", lambda url: parse(PAGE, URL))
-    res = api.post(f"{BASE}/sources/extract", json={"url": URL})
-    assert res.status_code == 200
-    data = res.json()["data"]
-    assert data["title"] == "시니어 취약계층 통합지원"
-    assert data["source_url"] == URL
-    assert "총 105억 원" in data["text"]
-
-
-def test_api_rejects_unsupported_address(api):
-    res = api.post(f"{BASE}/sources/extract", json={"url": "https://example.com/a"})
-    assert res.status_code == 400
-    assert "정책브리핑" in res.json()["message"]

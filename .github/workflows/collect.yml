@@ -1,0 +1,44 @@
+name: 소재 수집
+
+on:
+  schedule:
+    # 한국 시간 06:17·18:17 무렵. 정각은 예약 실행이 몰려 늦어지기 쉬워 피한다
+    - cron: "17 21,9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      KOREA_KR_API_KEY: ${{ secrets.KOREA_KR_API_KEY }}
+      NAVER_API_HUB_KEY_ID: ${{ secrets.NAVER_API_HUB_KEY_ID }}
+      NAVER_API_HUB_KEY: ${{ secrets.NAVER_API_HUB_KEY }}
+    steps:
+      - id: secret
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret이 없어 수집을 건너뜁니다."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secret.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.secret.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 수집에 필요한 패키지만 설치한다 (requirements.txt의 torch 등은 받지 않는다)
+      - if: steps.secret.outputs.ready == 'true'
+        run: pip install "psycopg[binary,pool]>=3.2,<4" "httpx>=0.27,<1" "beautifulsoup4>=4.12,<5" kiwipiepy "pydantic>=2,<3" "trafilatura>=2,<3"
+      - if: steps.secret.outputs.ready == 'true'
+        run: python -m backend.services.collect

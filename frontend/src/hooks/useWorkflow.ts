@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type InstagramResult, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType, type WeeklyTrend } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -21,6 +21,8 @@ export interface Workflow {
   busy: Busy | null
   error: string | null
   sources: SourceOption[]
+  /** 오늘의 소재에서 고른 글. 원문 넣기 화면이 이 값으로 채워진다 */
+  draft: DocumentIn | null
   document: Document | null
   selected: Set<string>
   cards: Card[]
@@ -33,18 +35,32 @@ export interface Workflow {
   clearError: () => void
   pickSource: (key: string) => Promise<DocumentIn | null>
   extractSource: (url: string) => Promise<ExtractedSource>
+  materials: (q?: { type?: SourceType; keyword?: string }) => Promise<MaterialList>
+  feeds: () => Promise<FeedList>
+  addFeed: (body: { name: string; url: string; check_time: CheckTime }) => Promise<Feed>
+  updateFeed: CardSyncApi['updateFeed']
+  deleteFeed: CardSyncApi['deleteFeed']
+  hideSource: CardSyncApi['hideSource']
+  startFrom: (m: Material) => void
+  weeklyTrend: () => Promise<WeeklyTrend | null>
   analyze: (body: DocumentIn) => Promise<void>
   toggleGroup: (id: string) => void
   selectAll: () => void
   selectNone: () => void
   generate: () => Promise<void>
-  editCard: (cardId: string, fields: Partial<CardFields>) => Promise<void>
+  editCard: (cardId: string, fields: Partial<CardFields>, origin?: EditOrigin) => Promise<void>
   setCardImage: (cardId: string, image: Card['image']) => void
   applyRepair: (cardId: string) => Promise<void>
   inspect: (cardIds?: string[]) => Promise<void>
   simulateCheckFailure: () => void
   record: () => Promise<ExportRecord>
+  /** 예시 모드는 항상 true(실제로 올리지 않음), 서버는 인스타그램·저장소 값이 모두 있을 때만 true */
+  instagramReady: () => Promise<boolean>
+  publishInstagram: (images: string[], caption: string) => Promise<InstagramResult>
   reset: () => void
+  myDocuments: () => Promise<MyDocument[]>
+  /** 저장된 카드뉴스를 불러와 카드 단계(검사한 적 있으면 맞춰 보기)로 연다 */
+  open: (documentId: string) => Promise<void>
 }
 
 export function useWorkflow(): Workflow {
@@ -62,6 +78,7 @@ export function useWorkflow(): Workflow {
   const [current, setCurrent] = useState(0)
   const [reader, setReader] = useState(0)
   const [checkFailed, setCheckFailed] = useState(false)
+  const [draft, setDraft] = useState<DocumentIn | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -121,6 +138,7 @@ export function useWorkflow(): Workflow {
       await waitJob(api(), started.job_id, (stage) => setBusy({ kind: 'analysis', stage }))
       const doc = await api().getDocument(started.document_id)
       setDocument(doc)
+      setDraft(null)
       setSelected(new Set(doc.groups.map((g) => g.group_id)))
       setCards([])
       setMaxStep(0)
@@ -158,12 +176,12 @@ export function useWorkflow(): Workflow {
     )
   }
 
-  const editCard = async (cardId: string, fields: Partial<CardFields>) => {
+  const editCard = async (cardId: string, fields: Partial<CardFields>, origin?: EditOrigin) => {
     if (!document) return
     const card = cards.find((c) => c.card_id === cardId)
     if (!card) return
     try {
-      const updated = await api().patchCard(document.document_id, cardId, card.version, fields)
+      const updated = await api().patchCard(document.document_id, cardId, card.version, fields, origin)
       setCards((cs) => cs.map((c) => (c.card_id === cardId ? { ...c, ...updated, image: c.image, repair: c.repair } : c)))
     } catch (e) {
       fail(e)
@@ -177,7 +195,7 @@ export function useWorkflow(): Workflow {
   const applyRepair = async (cardId: string) => {
     const card = cards.find((c) => c.card_id === cardId)
     if (!card?.repair) return
-    await editCard(cardId, card.repair.fields)
+    await editCard(cardId, card.repair.fields, 'ai')
   }
 
   const inspect = async (cardIds?: string[]) => {
@@ -217,6 +235,22 @@ export function useWorkflow(): Workflow {
     setError(null)
   }
 
+  const open = async (documentId: string) => {
+    const doc = await api().getDocument(documentId)
+    const list = await api().listCards(documentId)
+    const n: Step = !list.length ? 1 : list.some((c) => c.check) ? 3 : 2
+    setDocument(doc)
+    setSelected(new Set(doc.required_group_ids))
+    setCards(list)
+    setCurrent(0)
+    setReader(0)
+    setCheckFailed(false)
+    setError(null)
+    setMaxStep(n)
+    setStep(n)
+    window.scrollTo(0, 0)
+  }
+
   const toggleGroup = (id: string) =>
     setSelected((s) => {
       const n = new Set(s)
@@ -235,6 +269,7 @@ export function useWorkflow(): Workflow {
       busy,
       error,
       sources,
+      draft,
       document,
       selected,
       cards,
@@ -247,6 +282,18 @@ export function useWorkflow(): Workflow {
       clearError: () => setError(null),
       pickSource: (key) => api().sourceText(key),
       extractSource: (url) => api().extractSource(url),
+      materials: (q) => api().materials(q),
+      feeds: () => api().feeds(),
+      addFeed: (body) => api().addFeed(body),
+      updateFeed: (id, body) => api().updateFeed(id, body),
+      deleteFeed: (id) => api().deleteFeed(id),
+      hideSource: (name, hidden) => api().hideSource(name, hidden),
+      weeklyTrend: () => api().weeklyTrend(),
+      startFrom: (m) => {
+        setDraft({ text: m.body ?? '', title: m.title, source_url: m.url, source_name: m.org, license: m.license })
+        setError(null)
+        go(0)
+      },
       analyze,
       toggleGroup,
       selectAll: () => setSelected(new Set(document?.groups.map((g) => g.group_id) ?? [])),
@@ -258,9 +305,13 @@ export function useWorkflow(): Workflow {
       inspect,
       simulateCheckFailure,
       record,
+      instagramReady: async () => api().mode === 'mock' || Boolean((await api().health()).instagram_connected),
+      publishInstagram: (images, caption) => api().publishInstagram(document!.document_id, images, caption),
       reset,
+      myDocuments: () => api().myDocuments(),
+      open,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, fallback, step, maxStep, busy, error, sources, document, selected, cards, current, reader, checkFailed],
+    [ready, fallback, step, maxStep, busy, error, sources, draft, document, selected, cards, current, reader, checkFailed],
   )
 }
