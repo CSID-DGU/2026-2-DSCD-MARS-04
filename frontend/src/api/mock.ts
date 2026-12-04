@@ -107,6 +107,7 @@ export function createMockApi(): CardSyncApi {
     },
     // 샘플 모드: 목록에 있는 기사 주소만 본문을 돌려준다
     extractSource: async (url: string): Promise<ExtractedSource> => {
+      await new Promise((r) => setTimeout(r, 1200))
       const id = url.split('newsId=')[1]?.split('&')[0]
       const s = SAMPLES.find((x) => id && (x.document.source.source_url ?? '').includes(`newsId=${id}`))
       if (!s) throw new ApiError(422, '샘플 모드에서는 최근 정책브리핑 목록의 기사만 가져올 수 있어요.')

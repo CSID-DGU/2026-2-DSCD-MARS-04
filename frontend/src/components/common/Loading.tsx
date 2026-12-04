@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { BusyKind } from '../../hooks/useWorkflow'
 import GenPreview from './GenPreview'
-import Mascot from './Mascot'
+import Mascot, { type MascotState } from './Mascot'
 import LoadingSkeleton from './LoadingSkeleton'
 
 /**
@@ -24,36 +24,36 @@ function progressAt(elapsed: number, expected: number): number {
   return 0.9 + 0.09 * (1 - Math.exp(-(elapsed - expected) / expected))
 }
 
-export default function Loading({ kind, count, topics }: { kind: BusyKind; count: number; stage?: string | null; topics?: string[] }) {
-  const { title, steps, expected } = LOAD[kind]
-  const [elapsed, setElapsed] = useState(0)
+type Panel = { title: string; steps: string[]; expected: number; hint?: string; mascot?: MascotState }
 
-  // 아래쪽 버튼을 눌러 시작하면 스크롤이 내려가 있어 틀의 중간부터 보인다. 맨 위로 올린다
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [])
+// 서버 작업 외의 기다림(본문 가져오기·인스타그램 올리기)에도 같은 팝업을 쓴다
+export const WAIT = {
+  extract: { title: '기사 주소에서 본문을 가져오고 있어요.', steps: ['주소 열기', '본문 찾기', '제목·출처 정리'], expected: 10, hint: '사이트가 느리면 조금 더 걸려요.' },
+  publish: { title: '인스타그램에 카드뉴스를 올리고 있어요.', steps: ['카드 이미지 만들기', '이미지 올리기', '게시물 만들기', '게시하기'], expected: 45, hint: '창을 닫지 말고 기다려 주세요.', mascot: 'carry' },
+} satisfies Record<string, Panel>
+
+export function LoadPanel({ title, steps, expected, hint, mascot = 'look', top }: Panel & { top?: ReactNode }) {
+  const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
     const started = performance.now()
     const t = setInterval(() => setElapsed((performance.now() - started) / 1000), TICK_MS)
     return () => clearInterval(t)
-  }, [kind])
+  }, [title])
 
   const p = progressAt(elapsed, expected)
   // 단계 표시도 같은 진행률로 고르게 넘어간다. 마지막 단계는 끝날 때까지 '진행 중'
   const k = Math.min(steps.length - 1, Math.floor((p / 0.9) * steps.length))
   const sec = Math.floor(elapsed)
+  const low = expected >= 20 ? expected - 10 : Math.round(expected / 2)
 
   return (
-    <div className="busy-wrap">
-      <LoadingSkeleton kind={kind} count={count} />
+    <>
       <div className="busy-backdrop" aria-hidden="true" />
       <div className="busy busy-panel" role="status" aria-live="polite" aria-busy="true">
-        {kind === 'generation' && topics?.length ? (
-          <GenPreview topics={topics} />
-        ) : (
+        {top ?? (
           <div className="gen-preview" aria-hidden="true">
-            <Mascot state="look" />
+            <Mascot state={mascot} />
           </div>
         )}
         <h2 className="load-title">{title}</h2>
@@ -68,11 +68,30 @@ export default function Loading({ kind, count, topics }: { kind: BusyKind; count
           <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
         </div>
         <p className="load-time">
-          {sec}초 지남 · 보통 {expected - 10}~{expected}초 걸려요
+          {sec}초 지남 · 보통 {low}~{expected}초 걸려요
           {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
         </p>
-        {kind === 'check' ? null : <p className="load-hint">{kind === 'analysis' ? '원문이 길수록 시간이 더 걸려요.' : '원문이 길고 고른 이야기가 많을수록 시간이 더 걸려요.'}</p>}
+        {hint ? <p className="load-hint">{hint}</p> : null}
       </div>
+    </>
+  )
+}
+
+export default function Loading({ kind, count, topics }: { kind: BusyKind; count: number; stage?: string | null; topics?: string[] }) {
+  // 아래쪽 버튼을 눌러 시작하면 스크롤이 내려가 있어 틀의 중간부터 보인다. 맨 위로 올린다
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
+
+  return (
+    <div className="busy-wrap">
+      <LoadingSkeleton kind={kind} count={count} />
+      <LoadPanel
+        key={kind}
+        {...LOAD[kind]}
+        hint={kind === 'check' ? undefined : kind === 'analysis' ? '원문이 길수록 시간이 더 걸려요.' : '원문이 길고 고른 이야기가 많을수록 시간이 더 걸려요.'}
+        top={kind === 'generation' && topics?.length ? <GenPreview topics={topics} /> : undefined}
+      />
     </div>
   )
 }
