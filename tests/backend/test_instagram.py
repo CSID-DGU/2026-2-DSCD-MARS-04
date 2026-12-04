@@ -156,7 +156,7 @@ def test_bad_images_rejected_before_upload(env, calls, images, message):
 
 
 def test_too_many_cards_rejected(env, calls):
-    client = client_for([(["S1"], "ok")] * 11)
-    res = client.post(URL, json={"images": [png()] * 11, "caption": "제목"})
-    assert res.status_code == 400 and "10장까지" in res.json()["message"]
+    client = client_for([(["S1"], "ok")] * 21)
+    res = client.post(URL, json={"images": [png()] * 21, "caption": "제목"})
+    assert res.status_code == 400 and "20장까지" in res.json()["message"]
     assert calls == []

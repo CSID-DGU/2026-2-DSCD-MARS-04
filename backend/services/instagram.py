@@ -13,8 +13,8 @@ from PIL import Image
 # Facebook 로그인 방식이라 graph.facebook.com 을 쓴다. v27.0 은 연결 당시 메타 앱 화면의 기본 버전
 GRAPH_VERSION = "v27.0"
 TIMEOUT = 20
-# 공식 문서상 캐러셀은 20장까지지만, 카드뉴스는 10장 이하로 보수적으로 제한한다
-MAX_CARDS = 10
+# 인스타그램 캐러셀 한도(20장)에 맞춘다
+MAX_CARDS = 20
 MAX_CAPTION = 2200
 MAX_JPEG_BYTES = 8 * 1024 * 1024
 ENV = (
