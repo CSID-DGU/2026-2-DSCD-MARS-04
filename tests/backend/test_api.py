@@ -167,12 +167,17 @@ def generated(client, ids=("G1", "G3")):
 
 def test_health_and_layouts(make_client, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("INSTAGRAM_ACCESS_TOKEN", raising=False)
     client, _ = make_client()
     body = client.get(f"{BASE}/health").json()
     assert body == {
         "code": 200,
         "message": "서버가 정상입니다.",
-        "data": {"status": "ok", "openai_key_configured": False},
+        "data": {
+            "status": "ok",
+            "openai_key_configured": False,
+            "instagram_connected": False,
+        },
     }
     layouts = client.get(f"{BASE}/layouts").json()["data"]
     assert layouts["layouts"]["body"]["fields"]["body"]["max_chars"] == 110

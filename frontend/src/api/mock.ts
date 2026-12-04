@@ -255,6 +255,10 @@ export function createMockApi(): CardSyncApi {
       out.push({ document_id: 'demo-library', title: '구립도서관 겨울방학 독서교실 참가자 모집', created_at: ago(24 * 5), card_count: 5, unchecked: 0, remaining: [], fixes: [] })
       return out
     },
+    publishInstagram: async () => {
+      await new Promise((r) => setTimeout(r, 800))
+      return { status: 'demo' as const }
+    },
     record: async (id): Promise<ExportRecord> => {
       const s = state(id)
       const selected = new Set(s.document.required_group_ids)

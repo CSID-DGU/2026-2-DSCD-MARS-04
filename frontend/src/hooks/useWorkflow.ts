@@ -1,6 +1,6 @@
 /** 제작 흐름 상태: 단계·문서·선택 묶음·카드·작업 진행. 서버 호출은 전부 여기서. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType, type WeeklyTrend } from '../api'
+import { ApiError, resolveApi, waitJob, type CardSyncApi, type CheckTime, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type InstagramResult, type Material, type MaterialList, type MyDocument, type SourceOption, type SourceType, type WeeklyTrend } from '../api'
 import type { Card, CardFields, Document, ExportRecord } from '../types/domain'
 
 export const STEP_NAMES = ['원문 넣기', '이야기 고르기', '카드 다듬기', '원문과 맞춰 보기', '미리보기', '저장'] as const
@@ -54,6 +54,9 @@ export interface Workflow {
   inspect: (cardIds?: string[]) => Promise<void>
   simulateCheckFailure: () => void
   record: () => Promise<ExportRecord>
+  /** 예시 모드는 항상 true(실제로 올리지 않음), 서버는 인스타그램·저장소 값이 모두 있을 때만 true */
+  instagramReady: () => Promise<boolean>
+  publishInstagram: (images: string[], caption: string) => Promise<InstagramResult>
   reset: () => void
   myDocuments: () => Promise<MyDocument[]>
   /** 저장된 카드뉴스를 불러와 카드 단계(검사한 적 있으면 맞춰 보기)로 연다 */
@@ -302,6 +305,8 @@ export function useWorkflow(): Workflow {
       inspect,
       simulateCheckFailure,
       record,
+      instagramReady: async () => api().mode === 'mock' || Boolean((await api().health()).instagram_connected),
+      publishInstagram: (images, caption) => api().publishInstagram(document!.document_id, images, caption),
       reset,
       myDocuments: () => api().myDocuments(),
       open,

@@ -18,7 +18,7 @@ from backend.core.auth import UserDep
 from backend.core.logging import RequestLogMiddleware, configure_logging
 from backend.core.responses import ApiError, api_error_handler, ok, validation_error_handler
 from backend.core.store import Store, new_id, now
-from backend.services import collect, url_extract
+from backend.services import collect, instagram, url_extract
 from backend.services import workflow as wf
 from backend.services.pipeline import Pipeline, RepoPipeline
 
@@ -110,12 +110,21 @@ class CheckIn(BaseModel):
     card_ids: list[str] | None = None
 
 
+class InstagramIn(BaseModel):
+    images: list[str]  # 카드 순서대로 data:image/png;base64,...
+    caption: str
+
+
 def register(app: FastAPI) -> None:
     @app.get(f"{BASE}/health", tags=["System"], summary="서버 상태 확인")
     def health():
         return ok(
             "서버가 정상입니다.",
-            {"status": "ok", "openai_key_configured": bool(os.getenv("OPENAI_API_KEY"))},
+            {
+                "status": "ok",
+                "openai_key_configured": bool(os.getenv("OPENAI_API_KEY")),
+                "instagram_connected": instagram.config() is not None,
+            },
         )
 
     @app.get(f"{BASE}/layouts", tags=["Layout"], summary="레이아웃 정의 조회")
@@ -368,6 +377,44 @@ def register(app: FastAPI) -> None:
         name = f"CardSync-{document_id}-record.json"
         response.headers["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
+
+    @app.post(
+        f"{BASE}/documents/{{document_id}}/instagram",
+        dependencies=Owned,
+        tags=["Export"],
+        summary="인스타그램에 올리기 (검수 통과 카드만)",
+    )
+    def publish_instagram(document_id: str, body: InstagramIn, store: StoreDep):
+        cards = [wf.card_view(store, c) for c in store.list_cards(document_id)]
+        # 화면(저장 단계)과 같은 기준: 원문 문장이 달린 카드는 모두 검사 결과가 ok 여야 한다
+        blocked = sum(1 for c in cards if c.get("sids") and c["status"] != "ok")
+        if blocked:
+            raise ApiError(
+                409,
+                f"{blocked}장은 아직 원문과 다르거나 맞춰 보지 않았어요."
+                " 검수를 마친 뒤 올릴 수 있어요.",
+            )
+        if not cards or len(body.images) != len(cards):
+            raise ApiError(400, "카드 이미지 수가 카드 수와 맞지 않아요.")
+        if len(cards) > instagram.MAX_CARDS:
+            raise ApiError(400, f"인스타그램에는 카드 {instagram.MAX_CARDS}장까지 올릴 수 있어요.")
+        caption = body.caption.strip()
+        if not caption or len(caption) > instagram.MAX_CAPTION:
+            raise ApiError(400, f"캡션은 1~{instagram.MAX_CAPTION}자로 적어 주세요.")
+        cfg = instagram.config()
+        if cfg is None:
+            return ok(
+                "인스타그램 계정을 연결하면 바로 올릴 수 있어요.", {"status": "not_connected"}
+            )
+        try:
+            jpegs = [instagram.png_to_jpeg(i) for i in body.images]
+        except ValueError as error:
+            raise ApiError(400, str(error)) from error
+        try:
+            media_id = instagram.publish(cfg, jpegs, caption, document_id)
+        except instagram.PublishError as error:
+            raise ApiError(502, str(error)) from error
+        return ok("인스타그램에 올렸어요.", {"status": "published", "media_id": media_id})
 
     @app.get(
         f"{BASE}/documents/{{document_id}}/cards/{{card_id}}/png",

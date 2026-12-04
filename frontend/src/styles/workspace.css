@@ -224,6 +224,14 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .dl button.primary .ico{color:#fff}
 .ws .dl button.primary span{color:rgba(255,255,255,.8)}
 .ws .save .hint{margin-top:16px}
+.ws .igpost{max-width:520px;margin:28px auto 0;padding-top:24px;border-top:1px solid var(--line)}
+.ws .igpost h2{font-size:18px;margin:0 0 10px}
+.ws .igpost .sub{margin:8px 0 0}
+.ws .igpost .warnline{margin-bottom:12px}
+.ws .igconfirm{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ws .igconfirm p{margin:0 0 10px;font-size:14px}
+.ws .igconfirm pre{white-space:pre-wrap;word-break:break-all;font:inherit;font-size:14px;color:var(--muted);background:var(--bg,#f6f6f4);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+.ws .igbtns{display:flex;gap:8px;justify-content:flex-end}
 .wtoast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:80}
 .wtoast.on{opacity:1;transform:translate(-50%,0)}
 
