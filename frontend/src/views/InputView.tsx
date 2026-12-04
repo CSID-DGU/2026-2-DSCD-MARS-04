@@ -1,21 +1,36 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Bar from '../components/common/Bar'
 import Head from '../components/common/Head'
 import Icon from '../components/common/Icon'
 import { sourceLabel } from '../components/card/util'
+import { collectedLabel } from '../data/materials'
 import type { Workflow } from '../hooks/useWorkflow'
+import type { Material } from '../api'
 
-export default function InputView({ wf }: { wf: Workflow }) {
-  const [url, setUrl] = useState(wf.document?.source.source_url ?? '')
-  const [text, setText] = useState('')
-  const [sourceName, setSourceName] = useState(wf.document?.source.source_name ?? '')
+export default function InputView({ wf, onMore }: { wf: Workflow; onMore: () => void }) {
+  const draft = wf.draft
+  const [url, setUrl] = useState(draft?.source_url ?? wf.document?.source.source_url ?? '')
+  const [text, setText] = useState(draft?.text ?? '')
+  const [sourceName, setSourceName] = useState(draft?.source_name ?? wf.document?.source.source_name ?? '')
   const [picked, setPicked] = useState<string | null>(null)
   const [err, setErr] = useState('')
-  const [title, setTitle] = useState<string | null>(null)
+  const [title, setTitle] = useState<string | null>(draft?.title ?? null)
+  const [today, setToday] = useState<{ items: Material[]; count: number; last: string | null; feeds: number } | null>(null)
   const [fetching, setFetching] = useState(false)
   const [notice, setNotice] = useState('')
   const [fetchErr, setFetchErr] = useState('')
   const mock = wf.mode === 'mock'
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([wf.materials(), wf.feeds()])
+      .then(([m, f]) => alive && setToday({ items: m.items.filter((x) => x.body).slice(0, 5), count: m.today_count, last: m.last_collected_at, feeds: f.builtin.length + f.mine.length }))
+      .catch(() => alive && setToday(null))
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // 본문이 비어 있고 주소가 있으면 버튼이 '본문 가져오기'가 된다 (기사 주소, 베타)
   const willFetch = !mock && !text.trim() && !!url.trim()
 
@@ -38,14 +53,13 @@ export default function InputView({ wf }: { wf: Workflow }) {
     }
   }
 
-  const pick = async (key: string) => {
-    const s = wf.sources.find((x) => x.key === key)
-    if (!s) return
-    setPicked(key)
-    setUrl(s.url)
+  const pick = (m: Material) => {
+    setPicked(m.id)
+    setUrl(m.url)
+    setText(m.body ?? '')
+    setTitle(m.title)
+    setSourceName(m.org)
     setErr('')
-    const body = await wf.pickSource(key)
-    if (body) setText(body.text)
   }
 
   const submit = async () => {
@@ -125,15 +139,24 @@ export default function InputView({ wf }: { wf: Workflow }) {
           </p>
         </div>
         <div>
-          {wf.sources.length ? (
+          {today?.items.length ? (
             <>
-              <p className="side-title">최근 정책브리핑에서 고르기</p>
+              <div className="srcmore">
+                <p className="side-title">오늘 모은 글</p>
+                <button onClick={onMore}>
+                  전체 보기
+                  <Icon name="right" />
+                </button>
+              </div>
+              <p className="autotag">
+                자동 수집{today.last ? ` · ${collectedLabel(today.last)}` : ''} · 출처 {today.feeds}곳 · 새 글 {today.count}건
+              </p>
               <div className="wsrclist">
-                {wf.sources.map((s) => (
-                  <button key={s.key} className={`wsrcrow ${picked === s.key ? 'on' : ''}`} onClick={() => pick(s.key)}>
-                    <b>{s.title}</b>
+                {today.items.map((m) => (
+                  <button key={m.id} className={`wsrcrow ${picked === m.id ? 'on' : ''}`} onClick={() => pick(m)}>
+                    <b>{m.title}</b>
                     <small>
-                      {s.date} · 대한민국 정책브리핑 · 문장 {s.sentence_count}개
+                      {collectedLabel(m.collected_at)} · {m.org} · {m.source_type}
                     </small>
                   </button>
                 ))}

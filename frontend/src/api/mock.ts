@@ -1,8 +1,9 @@
 /** 백엔드 없이 샘플 데이터로 동작하는 모의 API. 동작·지연·응답 형태를 실서버와 맞춘다. */
+import { DEMO_FEEDS, DEMO_MATERIALS, DEMO_TREND, kstDayStart } from '../data/materials'
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type FeedList, type MyDocument, type SourceOption, type StartedJob } from './types'
 
 const DELAY = { analysis: 5000, generation: 9000, check: 5000 }
 const STAGES: Record<Job['kind'], string[]> = {
@@ -60,6 +61,7 @@ function numberRule(card: Card, source: string): CheckResult {
 
 export function createMockApi(): CardSyncApi {
   const docs = new Map<string, State>()
+  const feeds: FeedList = clone(DEMO_FEEDS)
   const jobs = new Map<string, Job>()
 
   function state(id: string): State {
@@ -111,6 +113,40 @@ export function createMockApi(): CardSyncApi {
       const text = s.document.sentences.map((x) => x.text).join('\n')
       return { source_url: s.document.source.source_url ?? url, source_name: '대한민국 정책브리핑', title: s.document.source.title ?? '', text, published: s.document.source.date ?? null, char_count: text.length }
     },
+    materials: async (q) => {
+      const hidden = new Set(feeds.builtin.filter((b) => b.hidden).map((b) => b.name))
+      const visible = DEMO_MATERIALS.filter((m) => !hidden.has(m.org))
+      const items = visible.filter((m) => (!q?.type || m.source_type === q.type) && (!q?.keyword || m.keywords.includes(q.keyword)))
+      const today = kstDayStart()
+      return { items: clone(items), today_count: visible.filter((m) => new Date(m.collected_at).getTime() >= today).length, week_count: 126, last_collected_at: DEMO_MATERIALS[0].collected_at }
+    },
+    feeds: async () => clone(feeds),
+    addFeed: async (body) => {
+      const name = body.name.trim()
+      const url = body.url.trim()
+      if (!name) throw new ApiError(400, '출처 이름을 적어 주세요.')
+      if (!/^https?:\/\/\S+\.\S+/i.test(url)) throw new ApiError(400, '주소는 http:// 또는 https://로 시작해야 해요.')
+      if (feeds.mine.some((f) => f.url === url)) throw new ApiError(409, '이미 등록한 주소예요.')
+      const feed = { id: `feed-${feeds.mine.length + 1}`, name, url, kind: '공지문' as const, check_time: body.check_time, checked_at: null, enabled: true }
+      feeds.mine.push(feed)
+      return clone(feed)
+    },
+    updateFeed: async (id, body) => {
+      const feed = feeds.mine.find((f) => f.id === id)
+      if (!feed) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      Object.assign(feed, body)
+      return clone(feed)
+    },
+    deleteFeed: async (id) => {
+      if (!feeds.mine.some((f) => f.id === id)) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      feeds.mine = feeds.mine.filter((f) => f.id !== id)
+    },
+    hideSource: async (name, hidden) => {
+      const src = feeds.builtin.find((b) => b.name === name)
+      if (!src) throw new ApiError(404, '존재하지 않는 출처입니다.')
+      src.hidden = hidden
+    },
+    weeklyTrend: async () => clone(DEMO_TREND),
     createDocument: async (body: DocumentIn) => {
       const text = body.text.trim()
       if (!text) throw new ApiError(400, '원문이 비어 있습니다.')
@@ -182,6 +218,46 @@ export function createMockApi(): CardSyncApi {
         }
       })
       return { job_id: job.job_id, card_ids: targets.map((c) => c.card_id) }
+    },
+    // 내 카드뉴스 예시: 청년내일저축계좌는 AI 수정안으로 고친 상태, 문화예술패스는 확인 필요 문구 1개가 남은 상태로 만들어 두고 열 수 있게 한다
+    myDocuments: async (): Promise<MyDocument[]> => {
+      const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+      const out: MyDocument[] = SAMPLES.map((sample, i) => {
+        const id = `demo-${sample.key}`
+        if (!docs.has(id)) {
+          const cards = clone(sample.cards).map((c) => {
+            const fixed = sample.key === 'savings' && c.repair ? { ...c, ...c.repair.fields, version: 2 } : c
+            const check = fixed.version === 2 ? c.repair?.check : c.sids.length ? sample.checks[c.card_id] : undefined
+            return check ? { ...fixed, check: { ...check, card_id: c.card_id, card_version: fixed.version }, status: check.verdict } : fixed
+          })
+          docs.set(id, { sample, document: { ...clone(sample.document), document_id: id, status: 'generated' }, cards, selectionVersion: 0, cardsSelectionVersion: 0 })
+        }
+        const [c1, c2, c3] = sample.cards
+        const at = ago(24 * i + 2)
+        return {
+          document_id: id,
+          title: sample.document.source.title ?? '',
+          created_at: ago(24 * i + 3),
+          card_count: state(id).cards.length,
+          unchecked: 0,
+          remaining: sample.key === 'artpass' ? [{ card_id: c3.card_id, field_path: 'title', type: '정보 누락', text: c3.title, at }] : [],
+          fixes:
+            sample.key === 'savings' && c1.repair && c2.repair
+              ? [
+                  { card_id: c1.card_id, field_path: 'title', type: '정보 누락', before: c1.title, after: c1.repair.fields.title ?? '', at, origin: 'ai' },
+                  { card_id: c1.card_id, field_path: 'category', type: '정보 누락', before: c1.category ?? '', after: c1.repair.fields.category ?? '', at, origin: 'ai' },
+                  // 고친 방식 기록이 없던 때의 예시
+                  { card_id: c2.card_id, field_path: 'body', type: '정보 누락', before: c2.body ?? '', after: c2.repair.fields.body ?? '', at },
+                ]
+              : [],
+        }
+      })
+      out.push({ document_id: 'demo-library', title: '구립도서관 겨울방학 독서교실 참가자 모집', created_at: ago(24 * 5), card_count: 5, unchecked: 0, remaining: [], fixes: [] })
+      return out
+    },
+    publishInstagram: async () => {
+      await new Promise((r) => setTimeout(r, 800))
+      return { status: 'demo' as const }
     },
     record: async (id): Promise<ExportRecord> => {
       const s = state(id)

@@ -6,6 +6,7 @@ import { sourceLabel } from './components/card/util'
 import Guide, { guideSeen } from './components/common/Guide'
 import Icon, { type IconName } from './components/common/Icon'
 import Loading from './components/common/Loading'
+import ProfileMenu, { type Profile } from './components/common/ProfileMenu'
 import { signIn, supabase } from './lib/supabase'
 import { STEP_NAMES, useWorkflow, type BusyKind, type Step } from './hooks/useWorkflow'
 import CheckView from './views/CheckView'
@@ -13,12 +14,23 @@ import DownloadView from './views/DownloadView'
 import EditView from './views/EditView'
 import GroupsView from './views/GroupsView'
 import InputView from './views/InputView'
+import MyPage from './views/MyPage'
 import Landing from './views/Landing'
+import MaterialsView from './views/MaterialsView'
+import TrendsView from './views/TrendsView'
 import PreviewView from './views/PreviewView'
 import './styles/app.css'
 import './styles/workspace.css'
+import './styles/extend.css'
 
 const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
+const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
+// 헤더 '소재 찾기' 메뉴로 여는 화면. 'work'는 기존 제작 단계 화면
+type Page = 'work' | 'materials' | 'trends'
+const PAGES: [Page, IconName, string][] = [
+  ['materials', 'doc', '오늘의 소재'],
+  // 이번 주 이슈는 키워드 기준을 다듬을 때까지 헤더에서 숨긴다. 다시 열려면 ['trends', 'spark', '이번 주 이슈']를 넣는다
+]
 
 export default function App() {
   const wf = useWorkflow()
@@ -28,6 +40,10 @@ export default function App() {
   const [expired, setExpired] = useState(false)
   const loggingOut = useRef(false)
   const [guide, setGuide] = useState(false)
+  // 내 카드뉴스 화면. resume: 작업 화면에서 왔으면 '하던 작업으로 돌아가기', 랜딩에서 왔으면 '새 카드뉴스 만들기'
+  const [me, setMe] = useState<{ resume: boolean } | null>(null)
+  const [xpage, setXpage] = useState<Page>('work')
+  const [keyword, setKeyword] = useState<string | null>(null)
   const authOn = !!supabase && wf.mode === 'http'
   const needLogin = authOn && !session
 
@@ -57,6 +73,22 @@ export default function App() {
 
   // 세션이 끊기면(로그아웃·401) 작업 화면 대신 랜딩을 보여준다
   const onLanding = landing || needLogin
+  const meta = session?.user.user_metadata ?? {}
+  const user: Profile | null =
+    authOn && session
+      ? { name: meta.full_name ?? meta.name ?? session.user.email ?? '', email: session.user.email ?? '', avatar: meta.avatar_url ?? meta.picture }
+      : wf.mode === 'mock' && !onLanding
+        ? DEMO_USER
+        : null
+  const openMe = () => {
+    setMe({ resume: !onLanding })
+    setLanding(false)
+  }
+  const goLanding = () => {
+    setMe(null)
+    setLanding(true)
+  }
+  const page = me && !onLanding ? me : null
   useEffect(() => {
     document.body.classList.toggle('on-landing', onLanding)
     window.scrollTo(0, 0)
@@ -75,7 +107,18 @@ export default function App() {
     return () => document.removeEventListener('keydown', h)
   }, [wf])
 
+  useEffect(() => {
+    document.body.classList.toggle('xpage', xpage !== 'work')
+    window.scrollTo(0, 0)
+  }, [xpage])
+  const back = () => setXpage('work')
+  const openPage = (p: Page) => {
+    setMe(null)
+    setXpage(p)
+  }
+
   const startGuide = () => {
+    setXpage('work')
     if (wf.step !== 0) wf.go(0)
     setGuide(true)
   }
@@ -89,8 +132,8 @@ export default function App() {
   const skeletonCount = (kind: BusyKind) =>
     Math.min(10, kind === 'analysis' ? 5 : kind === 'generation' ? wf.selected.size + 2 : wf.cards.length || 5)
 
-  const views = [InputView, GroupsView, EditView, CheckView, PreviewView, DownloadView]
-  const View = views[wf.step]
+  const views = [GroupsView, EditView, CheckView, PreviewView, DownloadView]
+  const View = views[wf.step - 1]
   const canShow = wf.step === 0 || (wf.document && (wf.step === 1 || wf.cards.length))
 
   return (
@@ -104,7 +147,7 @@ export default function App() {
             aria-label="CardSync 랜딩으로"
             onClick={(e) => {
               e.preventDefault()
-              setLanding(true)
+              goLanding()
             }}
           >
             <img src="/logo.svg" alt="" />
@@ -121,23 +164,34 @@ export default function App() {
           ) : null}
           <div className="header-actions">
             {onLanding ? null : (
+              <nav className="xnav" aria-label="소재 찾기">
+                {PAGES.map(([p, icon, label]) => {
+                  const on = !page && xpage === p
+                  return (
+                    <button key={p} className={on ? 'on' : ''} aria-label={label} aria-current={on ? 'page' : undefined} disabled={!!wf.busy} onClick={() => openPage(p)}>
+                      <Icon name={icon} />
+                      <span>{label}</span>
+                    </button>
+                  )
+                })}
+              </nav>
+            )}
+            {onLanding || page ? null : (
               <button className="btn small" onClick={startGuide} disabled={!!wf.busy}>
                 <Icon name="help" />
                 사용법
               </button>
             )}
             {expired && needLogin ? <span className="small error">로그인이 만료됐어요. 다시 로그인해 주세요.</span> : null}
-            {authOn && session ? (
+            {user ? (
               <>
-                <span className="user small muted">{session.user.user_metadata.name ?? session.user.email}</span>
-                <button className={onLanding ? 'header-cta' : 'btn small'} onClick={logout}>
-                  로그아웃
-                </button>
                 {onLanding ? null : (
-                  <button className="btn small" onClick={() => setLanding(true)}>
+                  <button className="btn small" onClick={goLanding}>
                     처음으로
                   </button>
                 )}
+                {/* 데모(샘플 모드)는 로그인이 없어 로그아웃이 랜딩으로 돌아가기다 */}
+                <ProfileMenu user={user} onMe={openMe} onLogout={authOn ? logout : goLanding} />
               </>
             ) : onLanding ? (
               <button className="landing-start" onClick={start}>
@@ -154,13 +208,13 @@ export default function App() {
                 <span>Sign in with Google</span>
               </button>
             ) : (
-              <button className="btn small" onClick={() => setLanding(true)}>
+              <button className="btn small" onClick={goLanding}>
                 처음으로
               </button>
             )}
           </div>
         </div>
-        <nav className="wsteps" id="steps" aria-label="제작 단계">
+        <nav className="wsteps" id="steps" aria-label="제작 단계" hidden={!!page}>
           {STEP_NAMES.map((name, i) => {
             const done = i !== wf.step && i <= wf.maxStep
             return (
@@ -188,15 +242,33 @@ export default function App() {
               (wf.error ?? '준비 중…')
             )}
           </p>
+        ) : page && user ? (
+          <MyPage
+            wf={wf}
+            user={user}
+            resume={page.resume}
+            onClose={() => setMe(null)}
+          />
         ) : wf.busy ? (
           <Loading key={wf.busy.kind} kind={wf.busy.kind} count={skeletonCount(wf.busy.kind)} topics={wf.document?.groups.filter((g) => wf.selected.has(g.group_id)).map((g) => g.topic || g.headline)} />
-        ) : canShow ? (
-          <View wf={wf} />
+        ) : xpage === 'trends' ? (
+          <TrendsView
+            wf={wf}
+            onKeyword={(k) => {
+              setKeyword(k)
+              setXpage('materials')
+            }}
+            onBack={back}
+          />
+        ) : xpage === 'materials' ? (
+          <MaterialsView wf={wf} keyword={keyword} setKeyword={setKeyword} onBack={back} />
+        ) : wf.step === 0 || !canShow ? (
+          <InputView wf={wf} onMore={() => setXpage('materials')} />
         ) : (
-          <InputView wf={wf} />
+          <View wf={wf} />
         )}
       </main>
-      {onLanding ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}
+      {onLanding || page ? null : <Guide on={guide} step={wf.step} busy={wf.busy?.kind ?? null} onEnd={() => setGuide(false)} />}
     </SourceContext.Provider>
   )
 }

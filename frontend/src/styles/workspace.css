@@ -224,6 +224,14 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .dl button.primary .ico{color:#fff}
 .ws .dl button.primary span{color:rgba(255,255,255,.8)}
 .ws .save .hint{margin-top:16px}
+.ws .igpost{max-width:520px;margin:28px auto 0;padding-top:24px;border-top:1px solid var(--line)}
+.ws .igpost h2{font-size:18px;margin:0 0 10px}
+.ws .igpost .sub{margin:8px 0 0}
+.ws .igpost .warnline{margin-bottom:12px}
+.ws .igconfirm{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ws .igconfirm p{margin:0 0 10px;font-size:14px}
+.ws .igconfirm pre{white-space:pre-wrap;word-break:break-all;font:inherit;font-size:14px;color:var(--muted);background:var(--bg,#f6f6f4);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+.ws .igbtns{display:flex;gap:8px;justify-content:flex-end}
 .wtoast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:80}
 .wtoast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -288,3 +296,40 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .gd-end>div{background:#fff;border-radius:18px;padding:26px 24px 20px;max-width:340px;text-align:center;box-shadow:0 24px 50px -16px rgba(10,20,40,.55);animation:wsIn .35s var(--ease)}
 .gd-end h2{font-size:20px;margin:0 0 6px}
 .gd-end p{color:var(--muted);font-size:15px;margin:0 0 18px}
+
+/* 헤더 프로필 메뉴 */
+.wsteps[hidden]{display:none}
+.prof{position:relative}
+.app-header .avatar-btn{min-height:0;padding:0;border:0;background:none;border-radius:50%}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--navy);color:#fff;font-weight:700;font-size:15px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:56px;height:56px;font-size:22px}
+.pmenu{position:absolute;right:0;top:calc(100% + 8px);width:240px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,25,40,.14);padding:6px;z-index:60;text-align:left}
+.pmenu .who{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pmenu .who b{display:block;font-size:15px;color:var(--ink)}
+.pmenu .who small{color:var(--muted);font-size:12px;word-break:break-all}
+.app-header .pmenu button{display:flex;align-items:center;gap:9px;width:100%;min-height:0;padding:10px 12px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--ink);text-align:left}
+.app-header .pmenu button:hover{background:#f1f4f8}
+.pmenu .ico{width:15px;height:15px}
+
+/* 내 카드뉴스 */
+.mypage{padding-bottom:20px}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.me h1{font-size:26px;letter-spacing:-.04em;margin:0}
+.me p{color:var(--muted);font-size:14px;margin:0}
+.rlist{display:grid;gap:8px}
+.rdoc{border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.ws .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;min-height:0;padding:12px 14px;border:0;border-radius:10px;background:none;text-align:left;color:inherit}
+.rrow b{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.rrow small{font-size:12px;color:var(--muted)}
+.rrow .chev{width:14px;height:14px;color:var(--muted);transition:transform .15s}
+.rrow[aria-expanded=true] .chev{transform:rotate(90deg)}
+.rdetail{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
+.rdetail ul,.rdetail ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rdetail li small{font-size:12px;color:var(--muted)}
+.rdetail li p{margin:2px 0 0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.rleft{display:grid;gap:10px;justify-items:start;background:var(--warnbg);border-radius:8px;padding:10px 12px}
+.rdetail .rfix p{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px}
+.rfix p span{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}
+.rfix del{color:var(--muted)}
+@media (max-width:560px){.ws .rrow{grid-template-columns:minmax(0,1fr) auto}.rrow .wpill{grid-column:1;justify-self:start;white-space:normal}.rrow .chev{grid-row:1;grid-column:2}}

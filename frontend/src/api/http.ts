@@ -1,7 +1,7 @@
 /** FastAPI 백엔드(/api/v1) 클라이언트. 응답 형식은 {code, message, data}. */
 import { supabase } from '../lib/supabase'
 import type { Card, CardFields, Document, ExportRecord, Job } from '../types/domain'
-import { ApiError, type CardSyncApi, type DocumentIn, type ExtractedSource, type SourceOption, type StartedJob } from './types'
+import { ApiError, type CardSyncApi, type DocumentIn, type EditOrigin, type ExtractedSource, type Feed, type FeedList, type InstagramResult, type MaterialList, type MyDocument, type SourceOption, type StartedJob, type WeeklyTrend } from './types'
 
 interface Envelope<T> {
   code: number
@@ -68,6 +68,22 @@ export function createHttpApi(base: string): CardSyncApi {
     sourceText: async () => null,
     extractSource: (url: string) =>
       call<ExtractedSource>('/sources/extract', { method: 'POST', body: JSON.stringify({ url }) }),
+    materials: (q) => {
+      const params = new URLSearchParams()
+      if (q?.type) params.set('type', q.type)
+      if (q?.keyword) params.set('keyword', q.keyword)
+      return call<MaterialList>(`/sources?${params}`)
+    },
+    feeds: () => call<FeedList>('/feeds'),
+    addFeed: (body) => call<Feed>('/feeds', { method: 'POST', body: JSON.stringify(body) }),
+    updateFeed: (id, body) => call<Feed>(`/feeds/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    deleteFeed: (id) => call<void>(`/feeds/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    hideSource: (name, hidden) => call<void>('/feeds/hidden', { method: 'PUT', body: JSON.stringify({ name, hidden }) }),
+    weeklyTrend: () =>
+      call<WeeklyTrend>('/trends/weekly').catch((e) => {
+        if (e instanceof ApiError && e.code === 404) return null
+        throw e
+      }),
     createDocument: (body: DocumentIn) =>
       call<StartedJob>('/documents', { method: 'POST', body: JSON.stringify(body) }),
     getJob: (jobId) => call<Job>(`/jobs/${jobId}`),
@@ -77,17 +93,20 @@ export function createHttpApi(base: string): CardSyncApi {
     createCards: (id, overwrite) =>
       call<StartedJob>(`/documents/${id}/cards?overwrite=${overwrite}`, { method: 'POST' }),
     listCards: async (id) => (await call<{ cards: Card[] }>(`/documents/${id}/cards`)).cards.map(normalizeCard),
-    patchCard: async (id, cardId, expectedVersion, fields: Partial<CardFields>) =>
+    patchCard: async (id, cardId, expectedVersion, fields: Partial<CardFields>, origin?: EditOrigin) =>
       normalizeCard(
         (
           await call<{ card: Card }>(`/documents/${id}/cards/${cardId}`, {
             method: 'PATCH',
-            body: JSON.stringify({ expected_version: expectedVersion, ...fields }),
+            body: JSON.stringify({ expected_version: expectedVersion, ...fields, edit_origin: origin }),
           })
         ).card,
       ),
     createChecks: (id, cardIds) =>
       call(`/documents/${id}/checks`, { method: 'POST', body: JSON.stringify(cardIds ? { card_ids: cardIds } : {}) }),
+    myDocuments: async () => (await call<{ documents: MyDocument[] }>('/me/documents')).documents,
+    publishInstagram: (id, images, caption) =>
+      call<InstagramResult>(`/documents/${id}/instagram`, { method: 'POST', body: JSON.stringify({ images, caption }) }),
     record: async (id) => {
       const r = await call<ExportRecord>(`/documents/${id}/record`)
       return { ...r, cards: r.cards.map(normalizeCard) }
