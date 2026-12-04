@@ -100,6 +100,8 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
       setReload((n) => n + 1)
     }, hidden ? `'${name}' 글을 내 목록에서 숨겼어요. 수집은 계속돼요.` : `'${name}' 글을 다시 보여 줘요.`)
 
+  // 실제로 모으는 출처의 종류만 버튼으로 보인다. 빈 버튼을 만들지 않기 위해서다
+  const kinds = new Set([...(feeds?.builtin.filter((b) => !b.hidden) ?? []), ...(feeds?.mine ?? [])].map((f) => f.kind))
   const collecting = feeds ? feeds.builtin.length + feeds.mine.filter((f) => f.enabled).length : 0
   const last = list?.last_collected_at
   const pickType = (t: SourceType | null) => {
@@ -109,7 +111,7 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
 
   return (
     <div className="view">
-      <Head title="오늘의 소재" lead="보도자료·공고문·안내문·공지문·뉴스를 하루 두 번 자동으로 모아 둬요. 마음에 드는 글을 고르면 원문이 들어간 채로 카드 만들기가 시작돼요." />
+      <Head title="오늘의 소재" lead="보도자료·공지문을 하루 두 번 자동으로 모아 둬요. 마음에 드는 글을 고르면 원문이 들어간 채로 카드 만들기가 시작돼요." />
       <div className="collect">
         <span className={last ? 'live' : undefined}>{!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
         <span>
@@ -212,7 +214,7 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
         </div>
       ) : null}
       <div className="chips">
-        {[null, ...SOURCE_TYPES].map((t) => (
+        {[null, ...SOURCE_TYPES.filter((t) => kinds.has(t))].map((t) => (
           <button key={t ?? '전체'} className={`chip ${type === t && !keyword ? 'on' : ''}`} onClick={() => pickType(t)}>
             {t ?? '전체'}
           </button>
