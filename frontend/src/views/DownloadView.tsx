@@ -3,6 +3,7 @@ import CardFrame from '../components/card/CardFrame'
 import { sourceLabel } from '../components/card/util'
 import Bar from '../components/common/Bar'
 import Icon from '../components/common/Icon'
+import { LoadPanel, WAIT } from '../components/common/Loading'
 import type { Workflow } from '../hooks/useWorkflow'
 import { blobToDataUrl, cardToPngBlob, saveBlob } from '../lib/export'
 
@@ -192,6 +193,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
           <Icon name="plus" />새 글로 만들기
         </button>
       </Bar>
+      {ig === 'sending' ? <LoadPanel {...WAIT.publish} /> : null}
     </div>
   )
 }

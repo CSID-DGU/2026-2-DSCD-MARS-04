@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Bar from '../components/common/Bar'
 import Head from '../components/common/Head'
 import Icon from '../components/common/Icon'
+import { LoadPanel, WAIT } from '../components/common/Loading'
 import { sourceLabel } from '../components/card/util'
 import { collectedLabel } from '../data/materials'
 import type { Workflow } from '../hooks/useWorkflow'
@@ -174,6 +175,7 @@ export default function InputView({ wf, onMore }: { wf: Workflow; onMore: () => 
           <Icon name="right" />
         </button>
       </Bar>
+      {fetching ? <LoadPanel {...WAIT.extract} /> : null}
     </div>
   )
 }
