@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -25,6 +27,10 @@ RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>학사 공지</
 <pubDate>Tue, 01 Dec 2026 09:00:00 +0900</pubDate></item>
 <item><title>링크 없는 글</title></item>
 </channel></rss>"""
+
+FIXTURES = Path(__file__).parent / "fixtures"
+DONGGUK_LIST_HTML = (FIXTURES / "dongguk_list.html").read_text(encoding="utf-8")
+DONGGUK_DETAIL_HTML = (FIXTURES / "dongguk_detail.html").read_text(encoding="utf-8")
 
 ATOM = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
 <entry><title>연말 채용 기사</title><link href="https://news.example.com/a"/>
@@ -89,9 +95,9 @@ def test_feed_url_rejects_unsafe(url):
 
 
 def test_run_collects_feeds_and_skips_failures(store, monkeypatch):
-    monkeypatch.setitem(
-        collect.PUBLIC_ADAPTERS, "정책브리핑", lambda c: collect.parse_korea_kr(KOREA_XML.encode())
-    )
+    korea = lambda c, s: collect.parse_korea_kr(KOREA_XML.encode())  # noqa: E731
+    monkeypatch.setitem(collect.PUBLIC_ADAPTERS, "정책브리핑", korea)
+    monkeypatch.delitem(collect.PUBLIC_ADAPTERS, collect.DONGGUK_NAME)
     ok = {
         "id": "feed_a",
         "user_id": ME,
@@ -249,3 +255,55 @@ def test_hidden_builtin_source(store):
     app.dependency_overrides[current_user] = lambda: ME
     client.put(f"{BASE}/feeds/hidden", json={"name": name, "hidden": False})
     assert len(client.get(f"{BASE}/sources").json()["data"]["items"]) == 1
+
+
+def test_parse_dongguk_list():
+    items = collect.parse_dongguk_list(DONGGUK_LIST_HTML)
+    # 위에 고정된 공지가 아래 목록에 다시 나와도 한 번만 담는다
+    assert [i["url"].rsplit("/", 1)[1] for i in items] == [
+        "26767213",
+        "26767225",
+        "26767193",
+        "26767186",
+    ]
+    first = items[0]
+    assert first["title"] == "2026학년도 겨울계절학기 최종 개설·폐강 교과목 및 폐강대체신청 안내"
+    assert first["url"] == "https://www.dongguk.edu/article/HAKSANOTICE/detail/26767213"
+    assert (first["category"], first["published_at"]) == ("계절학기", "2026-12-03")
+    assert collect.finish({**first, "body": None})["license"] == "출처 표기"
+
+
+def test_parse_dongguk_detail_keeps_body_only():
+    body = collect.parse_dongguk_detail(DONGGUK_DETAIL_HTML)
+    assert body.startswith("2026학년도 겨울계절학기\n최종 개설·폐강 교과목")
+    assert "등록인원 15명 이상" in body
+    for outside in ("첨부파일", "downGO", "document", "이전글", "모의토익", "조회"):
+        assert outside not in body
+    # 이미지로만 된 공지는 본문 없음
+    empty = '<div class="board_view"><div class="view_cont"><p><img alt="1번"></p></div></div>'
+    assert collect.parse_dongguk_detail(empty) is None
+    with pytest.raises(ValueError):
+        collect.parse_dongguk_detail("<html>점검 중</html>")
+
+
+def test_run_collects_dongguk_and_skips_known_details(store, monkeypatch):
+    assert collect.DONGGUK_NAME in {b["name"] for b in collect.BUILTIN}
+    monkeypatch.setattr(collect, "REQUEST_GAP", 0)
+    paths = []
+
+    def handler(request):
+        paths.append(request.url.path)
+        if request.url.path.endswith("/list"):
+            return httpx.Response(200, text=DONGGUK_LIST_HTML)
+        return httpx.Response(200, text=DONGGUK_DETAIL_HTML)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        report = collect.run(store, client, "am")
+        assert report == {"added": 4, "failed": []}
+        assert len(paths) == 5  # 목록 1번 + 상세 4번
+        paths.clear()
+        assert collect.run(store, client, "am")["added"] == 0
+    assert paths == ["/article/HAKSANOTICE/list"]  # 이미 모은 글은 상세를 다시 받지 않는다
+    rows = store.list_sources(ME, "공지문", None, 10)
+    assert {r["org"] for r in rows} == {"동국대학교 학사 공지"}
+    assert all(r["body"] and r["license"] == "출처 표기" for r in rows)

@@ -203,6 +203,11 @@ class Store:
                 added += cur.rowcount
         return added
 
+    def known_source_ids(self, ids: list[str]) -> set[str]:
+        with self._pool.connection() as db:
+            rows = db.execute("SELECT id FROM sources WHERE id = ANY(%s)", (ids,)).fetchall()
+        return {r[0] for r in rows}
+
     def list_sources(
         self, user_id: str, source_type: str | None, keyword: str | None, limit: int
     ) -> list[dict]:
