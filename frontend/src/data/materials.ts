@@ -58,17 +58,24 @@ const demo = (n: number, title: string, type: SourceType, org: string, kw: strin
   collected_at: collected,
 })
 
+// 제목·번호·분류·날짜는 2026-12-04 동국대학교 학사 공지 목록 그대로
+const dongguk = (seq: number, title: string, category: string, date: string, kw: string[], collected: string): Material => ({
+  ...demo(seq, title, '공지문', '동국대학교 학사 공지', kw, collected),
+  url: `https://www.dongguk.edu/article/HAKSANOTICE/detail/${seq}`,
+  category,
+  published_at: date,
+  license: '출처 표기',
+})
+
 export const DEMO_MATERIALS: Material[] = [
   fromSample(0, ['청년 자산형성', '저축 지원', '중위소득'], slot(0)),
-  demo(1, '2027년 청년 창업 지원사업 통합 공고', '공고문', 'K-Startup', ['청년 창업', '사업화 지원'], slot(0)),
+  dongguk(26767225, '2027학년도 1학기 교직복수(연계)전공 이수예정자 선발 안내', '교직', '2026-12-04', ['교직복수전공', '이수예정자'], slot(0)),
   demo(2, '기초생활수급 가구 생계급여 내년 6.5% 인상…4인 가구 월 207만 원', '보도자료', '대한민국 정책브리핑', ['생계급여', '기준 중위소득'], slot(0)),
-  demo(3, '청년 월세 지원 신청 12월 말까지 연장', '안내문', '온통청년', ['청년 월세', '주거 지원'], slot(0)),
-  demo(4, '연말 청년 채용 문 좁아져…공공기관 하반기 채용은 늘어', '뉴스', '네이버 뉴스 검색', ['청년 취업', '공공기관 채용'], slot(0)),
+  dongguk(26767213, '2026학년도 겨울계절학기 최종 개설·폐강 교과목 및 폐강대체신청 안내', '계절학기', '2026-12-03', ['계절학기', '폐강대체신청'], slot(0)),
   demo(5, '겨울 계절학기 수강 신청 안내', '공지문', '우리 학교 학사 공지', ['계절학기', '대학생'], slot(0)),
   fromSample(1, ['문화예술패스', '청년 문화'], slot(1)),
-  demo(7, '소상공인 스마트상점 기술보급 사업 참여 모집 공고', '공고문', '기업마당', ['소상공인', '디지털 전환'], slot(1)),
-  demo(8, '겨울철 에너지바우처 신청 방법 안내', '안내문', '복지로', ['에너지바우처', '취약계층'], slot(2)),
-  demo(9, '늘봄학교 내년 전 학년 확대…돌봄 공백 줄어들까', '뉴스', '네이버 뉴스 검색', ['늘봄학교', '돌봄'], slot(2)),
+  dongguk(26767186, '2027학년도 1학기 다전공(복수·연계·융합전공) 및 나노·마이크로디그리 신청 안내(12.2.(수)~12.29.(화))', '학적', '2026-12-01', ['다전공', '마이크로디그리'], slot(1)),
+  dongguk(26767165, '2026학년도 2학기 학부 성적처리 일정 및 유의사항 안내', '수업/성적', '2026-11-30', ['성적처리', '강의평가'], slot(2)),
   demo(10, '2027학년도 1학기 국가장학금 1차 신청 안내', '공지문', '우리 학교 학사 공지', ['국가장학금', '대학생'], slot(3)),
   demo(11, '국민내일배움카드 내년 지원 한도 확대', '보도자료', '대한민국 정책브리핑', ['직업훈련', '청년 취업'], slot(4)),
 ]
@@ -76,11 +83,7 @@ export const DEMO_MATERIALS: Material[] = [
 export const DEMO_FEEDS: FeedList = {
   builtin: [
     { name: '대한민국 정책브리핑', kind: '보도자료', hidden: false },
-    { name: '기업마당', kind: '공고문', hidden: false },
-    { name: 'K-Startup', kind: '공고문', hidden: false },
-    { name: '온통청년', kind: '안내문', hidden: false },
-    { name: '복지로', kind: '안내문', hidden: false },
-    { name: '네이버 뉴스 검색', kind: '뉴스', hidden: false },
+    { name: '동국대학교 학사 공지', kind: '공지문', hidden: false },
   ],
   mine: [{ id: 'demo-feed', name: '우리 학교 학사 공지', kind: '공지문', url: 'https://example.com/notice/rss', check_time: 'both', checked_at: null, enabled: true } satisfies Feed],
 }
