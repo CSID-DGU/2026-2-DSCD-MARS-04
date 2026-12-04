@@ -29,7 +29,7 @@ const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
 type Page = 'work' | 'materials' | 'trends'
 const PAGES: [Page, IconName, string][] = [
   ['materials', 'doc', '오늘의 소재'],
-  ['trends', 'spark', '이번 주 이슈'],
+  // 이번 주 이슈는 키워드 기준을 다듬을 때까지 헤더에서 숨긴다. 다시 열려면 ['trends', 'spark', '이번 주 이슈']를 넣는다
 ]
 
 export default function App() {
