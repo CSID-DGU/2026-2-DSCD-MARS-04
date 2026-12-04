@@ -95,6 +95,8 @@ def korea_kr_items(client: httpx.Client, store: Store) -> list[dict]:
         "endDate": today.strftime("%Y%m%d"),
     }
     res = client.get(KOREA_API, params=params)
+    if res.is_error:
+        log.warning("정책브리핑 API 응답 %s: %s", res.status_code, res.text[:300])
     res.raise_for_status()
     return parse_korea_kr(res.content)
 
