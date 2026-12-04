@@ -9,14 +9,24 @@ const LICENSE: Record<SourceType, string> = {
   뉴스: '링크만 제공',
 }
 
-// 샘플 모드용 예시 글. 앞의 두 건만 샘플 원문이 있어 끝까지 만들어 볼 수 있다
-function at(daysAgo: number, hour: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - daysAgo)
-  d.setHours(hour, 0, 0, 0)
-  return d.toISOString()
+// 수집 일정·표시는 사용자 기기 시간대와 상관없이 한국 시간 기준이다
+const KST_MS = 9 * 3600e3
+const kst = (t: number) => new Date(t + KST_MS)
+
+/** 한국 시간으로 그날 0시의 시각(ms) */
+export function kstDayStart(t = Date.now()): number {
+  return Math.floor((t + KST_MS) / 864e5) * 864e5 - KST_MS
 }
 
+/** 지금 기준 가장 최근 예약 수집(06:00·18:00) 시각에서 k번 전 차례 */
+function slot(k: number, t = Date.now()): string {
+  const day = kstDayStart(t)
+  const h = kst(t).getUTCHours()
+  const latest = h >= 18 ? day + 18 * 3600e3 : h >= 6 ? day + 6 * 3600e3 : day - 6 * 3600e3
+  return new Date(latest - k * 12 * 3600e3).toISOString()
+}
+
+// 샘플 모드용 예시 글. 앞의 두 건만 샘플 원문이 있어 끝까지 만들어 볼 수 있다
 const fromSample = (i: number, kw: string[], collected: string): Material => {
   const s = SAMPLES[i].document
   return {
@@ -49,18 +59,18 @@ const demo = (n: number, title: string, type: SourceType, org: string, kw: strin
 })
 
 export const DEMO_MATERIALS: Material[] = [
-  fromSample(0, ['청년 자산형성', '저축 지원', '중위소득'], at(0, 6)),
-  demo(1, '2027년 청년 창업 지원사업 통합 공고', '공고문', 'K-Startup', ['청년 창업', '사업화 지원'], at(0, 6)),
-  demo(2, '기초생활수급 가구 생계급여 내년 6.5% 인상…4인 가구 월 207만 원', '보도자료', '대한민국 정책브리핑', ['생계급여', '기준 중위소득'], at(0, 6)),
-  demo(3, '청년 월세 지원 신청 12월 말까지 연장', '안내문', '온통청년', ['청년 월세', '주거 지원'], at(0, 6)),
-  demo(4, '연말 청년 채용 문 좁아져…공공기관 하반기 채용은 늘어', '뉴스', '네이버 뉴스 검색', ['청년 취업', '공공기관 채용'], at(0, 6)),
-  demo(5, '겨울 계절학기 수강 신청 안내', '공지문', '우리 학교 학사 공지', ['계절학기', '대학생'], at(0, 6)),
-  fromSample(1, ['문화예술패스', '청년 문화'], at(1, 18)),
-  demo(7, '소상공인 스마트상점 기술보급 사업 참여 모집 공고', '공고문', '기업마당', ['소상공인', '디지털 전환'], at(1, 18)),
-  demo(8, '겨울철 에너지바우처 신청 방법 안내', '안내문', '복지로', ['에너지바우처', '취약계층'], at(1, 6)),
-  demo(9, '늘봄학교 내년 전 학년 확대…돌봄 공백 줄어들까', '뉴스', '네이버 뉴스 검색', ['늘봄학교', '돌봄'], at(1, 6)),
-  demo(10, '2027학년도 1학기 국가장학금 1차 신청 안내', '공지문', '우리 학교 학사 공지', ['국가장학금', '대학생'], at(2, 18)),
-  demo(11, '국민내일배움카드 내년 지원 한도 확대', '보도자료', '대한민국 정책브리핑', ['직업훈련', '청년 취업'], at(2, 6)),
+  fromSample(0, ['청년 자산형성', '저축 지원', '중위소득'], slot(0)),
+  demo(1, '2027년 청년 창업 지원사업 통합 공고', '공고문', 'K-Startup', ['청년 창업', '사업화 지원'], slot(0)),
+  demo(2, '기초생활수급 가구 생계급여 내년 6.5% 인상…4인 가구 월 207만 원', '보도자료', '대한민국 정책브리핑', ['생계급여', '기준 중위소득'], slot(0)),
+  demo(3, '청년 월세 지원 신청 12월 말까지 연장', '안내문', '온통청년', ['청년 월세', '주거 지원'], slot(0)),
+  demo(4, '연말 청년 채용 문 좁아져…공공기관 하반기 채용은 늘어', '뉴스', '네이버 뉴스 검색', ['청년 취업', '공공기관 채용'], slot(0)),
+  demo(5, '겨울 계절학기 수강 신청 안내', '공지문', '우리 학교 학사 공지', ['계절학기', '대학생'], slot(0)),
+  fromSample(1, ['문화예술패스', '청년 문화'], slot(1)),
+  demo(7, '소상공인 스마트상점 기술보급 사업 참여 모집 공고', '공고문', '기업마당', ['소상공인', '디지털 전환'], slot(1)),
+  demo(8, '겨울철 에너지바우처 신청 방법 안내', '안내문', '복지로', ['에너지바우처', '취약계층'], slot(2)),
+  demo(9, '늘봄학교 내년 전 학년 확대…돌봄 공백 줄어들까', '뉴스', '네이버 뉴스 검색', ['늘봄학교', '돌봄'], slot(2)),
+  demo(10, '2027학년도 1학기 국가장학금 1차 신청 안내', '공지문', '우리 학교 학사 공지', ['국가장학금', '대학생'], slot(3)),
+  demo(11, '국민내일배움카드 내년 지원 한도 확대', '보도자료', '대한민국 정책브리핑', ['직업훈련', '청년 취업'], slot(4)),
 ]
 
 export const DEMO_FEEDS: FeedList = {
@@ -77,14 +87,15 @@ export const DEMO_FEEDS: FeedList = {
 
 /** 예약 수집(06:00·18:00 무렵) 중 다음 차례 */
 export function nextCollectLabel(now = new Date()): string {
-  const h = now.getHours()
+  const h = kst(now.getTime()).getUTCHours()
   return h < 6 ? '오늘 06:00' : h < 18 ? '오늘 18:00' : '내일 06:00'
 }
 
 /** '오늘 06:00', '어제 18:00', '12.1 18:00' */
 export function collectedLabel(iso: string): string {
-  const d = new Date(iso)
-  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 864e5)
-  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  return `${days === 0 ? '오늘' : days === 1 ? '어제' : `${d.getMonth() + 1}.${d.getDate()}`} ${hm}`
+  const t = new Date(iso).getTime()
+  const d = kst(t)
+  const days = Math.round((kstDayStart() - kstDayStart(t)) / 864e5)
+  const hm = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+  return `${days === 0 ? '오늘' : days === 1 ? '어제' : `${d.getUTCMonth() + 1}.${d.getUTCDate()}`} ${hm}`
 }

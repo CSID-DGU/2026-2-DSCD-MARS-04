@@ -1,5 +1,5 @@
 /** 백엔드 없이 샘플 데이터로 동작하는 모의 API. 동작·지연·응답 형태를 실서버와 맞춘다. */
-import { DEMO_FEEDS, DEMO_MATERIALS } from '../data/materials'
+import { DEMO_FEEDS, DEMO_MATERIALS, kstDayStart } from '../data/materials'
 import { SAMPLES, type Sample } from '../data/samples'
 import type { Card, CardFields, CheckResult, Document, ExportRecord, Job } from '../types/domain'
 import { CARD_FIELD_KEYS } from '../types/domain'
@@ -117,7 +117,7 @@ export function createMockApi(): CardSyncApi {
       const hidden = new Set(feeds.builtin.filter((b) => b.hidden).map((b) => b.name))
       const visible = DEMO_MATERIALS.filter((m) => !hidden.has(m.org))
       const items = visible.filter((m) => (!q?.type || m.source_type === q.type) && (!q?.keyword || m.keywords.includes(q.keyword)))
-      const today = new Date().setHours(0, 0, 0, 0)
+      const today = kstDayStart()
       return { items: clone(items), today_count: visible.filter((m) => new Date(m.collected_at).getTime() >= today).length, week_count: 126, last_collected_at: DEMO_MATERIALS[0].collected_at }
     },
     feeds: async () => clone(feeds),
