@@ -88,7 +88,7 @@ export default function InputView({ wf, onMore }: { wf: Workflow; onMore: () => 
         <div>
           <label className="field" htmlFor="url">
             <span>
-              원문 주소 <small>기사 주소만 넣어도 본문을 가져와요 (베타)</small>
+              원문 주소 <small>기사 주소만 넣어도 본문을 가져와요</small>
             </span>
             <div className="inrow">
               <input
@@ -117,9 +117,9 @@ export default function InputView({ wf, onMore }: { wf: Workflow; onMore: () => 
           </label>
           <label className="field" htmlFor="source-name">
             <span>
-              글 출처 <small>비우면 주소에서 추정해요 ({sourceLabel({ source_url: url || null })})</small>
+              글 출처 <small>비우면 주소에서 추정해요</small>
             </span>
-            <input type="text" id="source-name" placeholder="예: 대한민국 정책브리핑, 아산시청" value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
+            <input type="text" id="source-name" placeholder={url ? sourceLabel({ source_url: url }) : '예: 대한민국 정책브리핑, 아산시청'} value={sourceName} onChange={(e) => setSourceName(e.target.value)} />
           </label>
           <label className="field" htmlFor="text">
             <span>본문</span>
