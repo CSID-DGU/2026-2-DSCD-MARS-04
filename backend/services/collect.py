@@ -40,7 +40,7 @@ BUILTIN = [
     {"name": DONGGUK_NAME, "kind": "공지문"},
 ]
 # 공공데이터포털 정책브리핑 정책뉴스 API(15095335). 정책브리핑 RSS는 2026-07-01에 중단됐다
-KOREA_API = "https://apis.data.go.kr/1371000/policyNewsService/policyNewsList"
+KOREA_API = "https://apis.data.go.kr/1371000/policyNewsService2/policyNewsList2"
 MAX_FEED_BYTES = 3_000_000
 FETCH_TIMEOUT = 10.0
 MAX_FEED_ITEMS = 30
