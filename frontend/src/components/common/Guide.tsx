@@ -12,6 +12,8 @@ type Step = {
   stay?: boolean
   // 안내 중에도 누를 수 있게 열어 둘 곳
   allow?: string
+  // 눌러도 실제 동작(파일 받기·게시)은 하지 않고 다음 안내로만 넘어간다
+  fake?: boolean
 }
 
 const $ = (s: string) => document.querySelector(s)
@@ -40,8 +42,9 @@ const GUIDE: Step[] = [
   { v: 4, el: () => $('[aria-label="다음 카드"]'), t: '버튼을 누르거나 카드를 밀어서 넘겨 볼 수 있어요.' },
   { v: 4, el: () => $('.pv-src'), t: '이 카드가 원문 어느 문장에서 왔는지 바로 볼 수 있어요.' },
   { v: 4, el: () => btn('저장·게시하러 가기'), t: '마음에 들면 저장하거나 게시하러 가요.', allow: '.sheet' },
-  // 받기와 게시 중 하나만 해도 되도록 한 단계로 묶는다 (따로 두면 저장 토스트와 다음 안내가 겹친다)
-  { v: 5, el: () => $('.save'), t: '카드를 이미지로 받거나, 인스타그램에 출처 캡션과 함께 바로 올릴 수 있어요. 둘 중 하나를 골라 보세요.' },
+  { v: 5, el: () => $('.save button.primary'), t: '카드를 이미지로 한 번에 받을 수 있어요. 안내 중에는 눌러도 파일이 받아지지 않아요.', fake: true },
+  // 계정 미연결·장수 초과로 버튼이 없으면 영역 전체를 가리킨다
+  { v: 5, el: () => btn('인스타그램에 올리기') ?? $('.igpost'), t: '인스타그램에 출처 캡션과 함께 바로 올릴 수도 있어요. 안내 중에는 눌러도 올라가지 않아요.', fake: true },
 ]
 const TOTAL = GUIDE.filter((s) => !s.wait).length
 const SEEN = 'cardsync-guide'
@@ -163,6 +166,10 @@ export default function Guide({ on, step, busy, onEnd }: { on: boolean; step: nu
       if (t.closest('.gd-tip, input, textarea, select')) return
       const s = GUIDE[s0.i]
       if (s0.el?.contains(t)) {
+        if (s.fake) {
+          e.stopPropagation()
+          e.preventDefault()
+        }
         if (!s.stay) setTimeout(next, 0)
         return
       }
