@@ -44,7 +44,7 @@ const GUIDE: Step[] = [
   { v: 4, el: () => $('[aria-label="다음 카드"]'), t: '버튼을 누르거나 카드를 밀어서 넘겨 볼 수 있어요.' },
   { v: 4, el: () => $('.pv-src'), t: '이 카드가 원문 어느 문장에서 왔는지 바로 볼 수 있어요.' },
   { v: 4, el: () => btn('저장·게시하러 가기'), t: '마음에 들면 저장하거나 게시하러 가요.', allow: '.sheet' },
-  { v: 5, el: () => $('.thumbs button'), t: '카드를 한 장만 받으려면 펼쳐진 카드를 눌러요.', fake: true },
+  { v: 5, el: () => $('.thumbs'), t: '카드를 한 장만 받으려면 펼쳐진 카드를 눌러요.', fake: true },
   { v: 5, el: () => $('.save button.primary'), t: '카드를 이미지로 한 번에 받을 수 있어요. 안내 중에는 눌러도 파일이 받아지지 않아요.', fake: true },
   { v: 5, el: () => $('.dl button:not(.primary)'), t: '카드마다 어떤 원문 문장에서 왔는지 정리한 출처 기록도 받을 수 있어요.', fake: true },
   // 계정 미연결·장수 초과로 버튼이 없으면 영역 전체를 가리킨다
@@ -127,6 +127,13 @@ export default function Guide({ on, step, busy, onEnd }: { on: boolean; step: nu
         hide()
         ban.style.visibility = b === s.busy ? 'visible' : 'hidden'
         r.banTxt.current!.textContent = s.wait
+        // 로딩 창을 가리지 않게 창 바로 위에, 위쪽 공간이 모자라면 바로 아래에 둔다
+        const panel = $('.busy-panel')?.getBoundingClientRect()
+        if (panel) {
+          const bh = ban.offsetHeight
+          const above = panel.top - bh - 14
+          ban.style.top = `${above >= 12 ? above : Math.min(panel.bottom + 14, innerHeight - bh - 12)}px`
+        } else ban.style.top = ''
         if (!b && v > s.v) next()
         return
       }
