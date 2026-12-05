@@ -237,7 +237,6 @@ VITE_API_MODE=mock npm run dev
 │   ├── correction/      # 수정 정책
 │   └── evaluation/      # 판정 프롬프트 비교(ablation), 변형 테스트(metamorphic)
 ├── data_pipeline/       # 문장 분리, 정보 추출, 공통 스키마
-├── renderer/            # 카드 렌더링 템플릿, 내보내기
 ├── data/                # 레이아웃 정의, 샘플, 실험 결과
 ├── experiments/         # promptfoo 판정 회귀 테스트, 분석 스크립트
 ├── tests/               # pytest
