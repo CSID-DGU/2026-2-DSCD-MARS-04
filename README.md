@@ -276,6 +276,7 @@ VITE_API_MODE=mock npm run dev
 | [docs/database.md](docs/database.md) | 테이블 설명, 저장 방식 |
 | [docs/contributing.md](docs/contributing.md) | 브랜치 전략, 커밋과 PR 규칙, CI |
 
-## 아이콘 출처
+## 아이콘·글꼴 출처
 
-일부 아이콘(종이비행기, 신호, RSS, 꺾쇠, 카드 묶음, 로그아웃, 끊긴 링크, 인스타그램)은 [Uicons by Flaticon](https://www.flaticon.com/uicons)을 사용했습니다.
+- 일부 아이콘(종이비행기, 신호, RSS, 꺾쇠, 카드 묶음, 로그아웃, 끊긴 링크, 인스타그램): [Uicons by Flaticon](https://www.flaticon.com/uicons)
+- 로고 글꼴: [페이퍼로지(Paperlogy)](https://noonnu.cc/font_page/1456), SIL 오픈폰트라이선스(OFL)
