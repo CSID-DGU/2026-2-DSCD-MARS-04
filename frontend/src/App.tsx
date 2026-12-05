@@ -23,7 +23,7 @@ import './styles/app.css'
 import './styles/workspace.css'
 import './styles/extend.css'
 
-const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'download']
+const STEP_ICONS: IconName[] = ['src', 'pick', 'edit', 'verify', 'eye', 'upload']
 const DEMO_USER: Profile = { name: '김마스', email: 'kim.mars@example.com' }
 // 헤더 '소재 찾기' 메뉴로 여는 화면. 'work'는 기존 제작 단계 화면
 type Page = 'work' | 'materials' | 'trends'
