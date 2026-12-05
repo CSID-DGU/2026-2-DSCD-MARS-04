@@ -152,9 +152,13 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
               </div>
             ) : null}
             <div className="igact">
-              <h2 id="ig-title">인스타그램에 올리기</h2>
+              <h2 id="ig-title">
+                <Icon name="instagram" className="ico igmark" />
+                인스타그램에 올리기
+              </h2>
               {ig === 'off' ? (
-                <p className="sub">인스타그램 계정을 연결하면 바로 올릴 수 있어요.</p>
+                <p className="sub igoff">
+                  <Icon name="unlink" />인스타그램 계정을 연결하면 바로 올릴 수 있어요.</p>
               ) : ig === 'confirm' || ig === 'sending' ? (
                 <div className="igconfirm">
                   <p>
@@ -165,7 +169,8 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
                     <button className="btn" disabled={ig === 'sending'} onClick={() => setIg('ready')}>
                       취소
                     </button>
-                    <button className="btn primary" disabled={ig === 'sending'} onClick={publish}>
+                    <button className="btn primary igsend" disabled={ig === 'sending'} onClick={publish}>
+                      <Icon name="send" />
                       {ig === 'sending' ? '올리는 중…' : `카드 ${n}장 올리기`}
                     </button>
                   </div>
@@ -183,6 +188,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
                   ) : (
                     <>
                       <button className="btn primary" disabled={Boolean(blocked)} onClick={() => setIg('confirm')}>
+                        <Icon name="send" />
                         인스타그램에 올리기
                       </button>
                       {igMsg ? <p className="sub">{igMsg}</p> : null}

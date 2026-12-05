@@ -43,7 +43,7 @@ function Row({ d, onOpen }: { d: MyDocument; onOpen: () => void }) {
           </small>
         </span>
         <Pill d={d} />
-        <Icon name="right" className="ico chev" />
+        <Icon name="chevronDown" className="ico chev" />
       </button>
       {on ? (
         <div className="rdetail" id={id}>
