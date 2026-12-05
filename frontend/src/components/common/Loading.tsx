@@ -13,8 +13,8 @@ import LoadingSkeleton from './LoadingSkeleton'
  */
 const LOAD: Record<BusyKind, { title: string; steps: string[]; expected: number }> = {
   analysis: { title: '원문을 불러와 정보 묶음을 나누고 있어요.', steps: ['원문 불러오기', '문장 나누기', '정보 묶음 정리', '요약 확인'], expected: 35 },
-  generation: { title: '선택한 정보로 카드뉴스를 만들고 있어요.', steps: ['카피 작성 · 렌더 스펙', '레이아웃 적용', '사진 찾기', '카드 정리'], expected: 25 },
-  check: { title: '카드 문구와 근거 원문을 대조하고 있어요.', steps: ['문장별 근거 연결', '조건·수치·서술어 대조', '필수 정보 확인', '판정 정리'], expected: 30 },
+  generation: { title: '고른 이야기로 카드뉴스를 만들고 있어요.', steps: ['카드 문구 쓰기', '레이아웃 적용', '사진 찾기', '카드 정리'], expected: 25 },
+  check: { title: '카드 문구를 근거 원문과 맞춰 보고 있어요.', steps: ['문장별 근거 연결', '조건·수치·서술어 대조', '필수 정보 확인', '판정 정리'], expected: 30 },
 }
 
 const TICK_MS = 200
