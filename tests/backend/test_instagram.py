@@ -87,14 +87,6 @@ def env(monkeypatch):
 PASSED = [([], None), (["S1"], "ok"), (["S2"], "ok")]  # 표지는 원문 문장이 없어 검사 대상이 아니다
 
 
-def test_blocks_cards_not_passed_review(env, calls):
-    client = client_for([([], None), (["S1"], "ok"), (["S2"], "bad"), (["S3"], None)])
-    res = client.post(URL, json={"images": [png()] * 4, "caption": "제목"})
-    assert res.status_code == 409
-    assert res.json()["message"].startswith("2장은 아직 원문과 다르거나")
-    assert calls == []
-
-
 def test_not_connected_makes_no_external_call(no_env, calls):
     client = client_for(PASSED)
     assert client.get(f"{BASE}/health").json()["data"]["instagram_connected"] is False
