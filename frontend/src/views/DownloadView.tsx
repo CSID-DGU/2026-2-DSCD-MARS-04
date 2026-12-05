@@ -99,7 +99,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
             {un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 저장하거나 올려도 문제가 고쳐지지는 않아요.
           </span>
         ) : null}
-        <div className="thumbs">
+        <div className="thumbs" style={{ ['--n' as string]: n }}>
           {wf.cards.map((c, i) => (
             <button
               key={c.card_id}

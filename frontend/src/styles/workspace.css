@@ -210,9 +210,9 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .warnline{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 12px;margin-bottom:24px}
 /* 카드가 많으면 펼친 묶음이 휴대폰 너비를 넘어 페이지 전체가 가로로 밀리므로 가로만 자른다 */
 .ws .thumbs{display:flex;justify-content:center;margin-bottom:34px;min-height:160px;overflow-x:clip}
-.ws .thumbs button{min-height:0;padding:0;border:0;border-radius:6px;background:none;margin:0 -16px;box-shadow:0 14px 28px -12px rgba(10,20,40,.5);transform:rotate(var(--r)) translateY(var(--y));transition:transform .4s var(--ease),margin .4s var(--ease)}
-.ws .thumbs:hover button{transform:none;margin:0 5px}
-.ws .thumbs button:hover{transform:translateY(-4px)}
+.ws .thumbs button{min-height:0;padding:0;border:0;border-radius:6px;background:none;margin:0 min(-16px,calc((100% - 48px - var(--n,1) * 108px) / (2 * var(--n,1))));box-shadow:0 14px 28px -12px rgba(10,20,40,.5);transform:rotate(var(--r)) translateY(var(--y));transition:transform .4s var(--ease),margin .4s var(--ease)}
+@media (hover:hover){.ws .thumbs:hover button{transform:none;margin:0 5px}
+.ws .thumbs button:hover{transform:translateY(-4px)}}
 .ws .thumbs .cn-frame{box-shadow:none}
 .ws .dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .ws .dl button{display:flex;align-items:center;gap:14px;min-height:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;min-width:260px;text-align:left;transition:border-color .15s,transform .15s var(--ease)}

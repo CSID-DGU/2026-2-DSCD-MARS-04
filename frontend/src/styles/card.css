@@ -1,4 +1,4 @@
-.cn{position:relative;width:720px;height:900px;overflow:hidden;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#171b23;background:#fff;word-break:keep-all;letter-spacing:-.02em;text-align:left;line-height:1.5}
+.cn{position:relative;width:720px;height:900px;overflow:hidden;font-family:'Pretendard Variable','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#171b23;background:#fff;word-break:keep-all;letter-spacing:-.02em;text-align:left;line-height:1.5}
 .cn *{box-sizing:border-box;margin:0;padding:0}
 .cn-bg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
 .cn-fallback{background:linear-gradient(135deg,#0866d9,#14284a)}
