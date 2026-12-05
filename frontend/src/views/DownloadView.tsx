@@ -91,12 +91,12 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
   return (
     <div className="view">
       <div className="save">
-        <h1>{un ? '저장할 수 있어요' : '다 됐어요. 바로 올려도 돼요'}</h1>
+        <h1>{un ? '저장하거나 올릴 수 있어요' : '다 됐어요. 바로 올려도 돼요'}</h1>
         <p className="sub">카드 {n}장 모두 문장마다 원문 출처가 달려 있어요.</p>
         {un ? (
           <span className="warnline">
             <Icon name="alert" />
-            {un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 저장해도 문제가 고쳐지지는 않아요.
+            {un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 저장하거나 올려도 문제가 고쳐지지는 않아요.
           </span>
         ) : null}
         <div className="thumbs">

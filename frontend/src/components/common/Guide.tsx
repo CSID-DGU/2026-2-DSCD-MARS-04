@@ -19,7 +19,7 @@ const btn = (t: string, any = false) => [...document.querySelectorAll<HTMLButton
 const problemRow = () => [...document.querySelectorAll('.crow')].find((r) => r.querySelector('.wpill.warn, .wpill.bad'))
 
 const GUIDE: Step[] = [
-  { v: 0, el: () => $('.wsrcrow') ?? $('#text'), t: '보도자료나 공지문 원문을 붙여 넣거나 주소로 넣어요. 최근 뉴스 목록에서 골라도 돼요. 하나 눌러 보세요.' },
+  { v: 0, el: () => $('.wsrcrow') ?? $('#text'), t: '보도자료나 공지문 원문을 붙여 넣거나 주소로 넣어요. 위쪽 오늘의 소재에서 하루 두 번 모은 글을 골라도 돼요.' },
   { v: 0, el: () => $('#analyze'), t: '원문이 준비됐으면 이 버튼을 눌러 다음으로 가요.' },
   { v: 1, el: () => $('.g'), t: '원문을 이야기 단위로 묶었어요. 카드에 넣고 싶지 않은 이야기는 눌러서 뺄 수 있어요. 하나 눌러 보세요.' },
   { v: 1, el: () => btn('카드 만들기'), t: '뺀 이야기는 다시 누르면 돌아와요. 이제 카드를 만들어 볼까요?', allow: '.g' },
@@ -37,8 +37,9 @@ const GUIDE: Step[] = [
   { v: 3, el: () => btn('게시 미리보기'), t: '올렸을 때 어떻게 보일지 확인하러 가요.' },
   { v: 4, el: () => $('[aria-label="다음 카드"]'), t: '버튼을 누르거나 카드를 밀어서 넘겨 볼 수 있어요.' },
   { v: 4, el: () => $('.pv-src'), t: '이 카드가 원문 어느 문장에서 왔는지 바로 볼 수 있어요.' },
-  { v: 4, el: () => btn('저장하러 가기'), t: '마음에 들면 저장하러 가요.', allow: '.sheet' },
+  { v: 4, el: () => btn('저장·게시하러 가기'), t: '마음에 들면 저장하거나 게시하러 가요.', allow: '.sheet' },
   { v: 5, el: () => $('.dl .primary'), t: '카드를 이미지로 한 번에 받아요. 출처 기록도 따로 받을 수 있어요.' },
+  { v: 5, el: () => $('.igpost'), t: '인스타그램 계정이 연결돼 있으면 카드를 출처 캡션과 함께 바로 올릴 수 있어요.' },
 ]
 const TOTAL = GUIDE.filter((s) => !s.wait).length
 const SEEN = 'cardsync-guide'
