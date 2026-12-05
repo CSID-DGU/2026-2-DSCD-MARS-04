@@ -19,7 +19,7 @@ const btn = (t: string, any = false) => [...document.querySelectorAll<HTMLButton
 const problemRow = () => [...document.querySelectorAll('.crow')].find((r) => r.querySelector('.wpill.warn, .wpill.bad'))
 
 const GUIDE: Step[] = [
-  { v: 0, el: () => $('.wsrcrow') ?? $('#text'), t: '보도자료나 공지문 원문을 붙여 넣거나 주소로 넣어요. 위쪽 오늘의 소재에서 하루 두 번 모은 글을 골라도 돼요.' },
+  { v: 0, el: () => $('.wsrcrow') ?? $('#text'), t: '보도자료나 공지문 원문을 붙여 넣거나 주소로 넣어요. 오늘의 소재에서 하루 두 번 모은 글을 골라도 돼요. 하나 눌러 보세요.' },
   { v: 0, el: () => $('#analyze'), t: '원문이 준비됐으면 이 버튼을 눌러 다음으로 가요.' },
   { v: 1, el: () => $('.g'), t: '원문을 이야기 단위로 묶었어요. 카드에 넣고 싶지 않은 이야기는 눌러서 뺄 수 있어요. 하나 눌러 보세요.' },
   { v: 1, el: () => btn('카드 만들기'), t: '뺀 이야기는 다시 누르면 돌아와요. 이제 카드를 만들어 볼까요?', allow: '.g' },
