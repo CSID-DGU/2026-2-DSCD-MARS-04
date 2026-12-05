@@ -20,11 +20,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
   const mid = (n - 1) / 2
   const src = wf.document!.source
   const caption = [src.title ?? wf.cards[0]?.title ?? '', `출처: ${sourceName}${src.source_url ? `\n${src.source_url}` : ''}`].filter(Boolean).join('\n\n')
-  const blocked = un
-    ? `${un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 원문과 맞춰 보기를 마치면 올릴 수 있어요.`
-    : n > IG_MAX
-      ? `인스타그램에는 카드 ${IG_MAX}장까지 올릴 수 있어요.`
-      : ''
+  const blocked = n > IG_MAX ? `인스타그램에는 카드 ${IG_MAX}장까지 올릴 수 있어요.` : ''
   const [ig, setIg] = useState<'loading' | 'off' | 'ready' | 'confirm' | 'sending' | 'done'>('loading')
   const [igMsg, setIgMsg] = useState('')
 

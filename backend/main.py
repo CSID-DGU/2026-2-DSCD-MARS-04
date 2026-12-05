@@ -382,18 +382,10 @@ def register(app: FastAPI) -> None:
         f"{BASE}/documents/{{document_id}}/instagram",
         dependencies=Owned,
         tags=["Export"],
-        summary="인스타그램에 올리기 (검수 통과 카드만)",
+        summary="인스타그램에 올리기",
     )
     def publish_instagram(document_id: str, body: InstagramIn, store: StoreDep):
         cards = [wf.card_view(store, c) for c in store.list_cards(document_id)]
-        # 화면(저장 단계)과 같은 기준: 원문 문장이 달린 카드는 모두 검사 결과가 ok 여야 한다
-        blocked = sum(1 for c in cards if c.get("sids") and c["status"] != "ok")
-        if blocked:
-            raise ApiError(
-                409,
-                f"{blocked}장은 아직 원문과 다르거나 맞춰 보지 않았어요."
-                " 검수를 마친 뒤 올릴 수 있어요.",
-            )
         if not cards or len(body.images) != len(cards):
             raise ApiError(400, "카드 이미지 수가 카드 수와 맞지 않아요.")
         if len(cards) > instagram.MAX_CARDS:
