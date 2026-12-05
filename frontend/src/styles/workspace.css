@@ -224,14 +224,30 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .dl button.primary .ico{color:#fff}
 .ws .dl button.primary span{color:rgba(255,255,255,.8)}
 .ws .save .hint{margin-top:16px}
-.ws .igpost{max-width:520px;margin:28px auto 0;padding-top:24px;border-top:1px solid var(--line)}
-.ws .igpost h2{font-size:18px;margin:0 0 10px}
-.ws .igpost .sub{margin:8px 0 0}
-.ws .igpost .warnline{margin-bottom:12px}
-.ws .igconfirm{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.ws .igconfirm p{margin:0 0 10px;font-size:14px}
-.ws .igconfirm pre{white-space:pre-wrap;word-break:break-all;font:inherit;font-size:14px;color:var(--muted);background:var(--bg,#f6f6f4);border-radius:8px;padding:10px 12px;margin:0 0 14px}
-.ws .igbtns{display:flex;gap:8px;justify-content:flex-end}
+.ws .igpost{display:grid;grid-template-columns:164px minmax(0,1fr);gap:28px;align-items:center;max-width:570px;margin:44px auto 0;padding:18px 24px 18px 18px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(20,35,60,.04)}
+.ws .igfeed{display:grid;justify-items:center;gap:10px;padding:16px 14px 12px;background:#f2f5f9;border-radius:12px}
+.ws .igshot{position:relative;transition:opacity .3s var(--ease)}
+.ws .igshot .cn-frame{box-shadow:0 12px 26px -12px rgba(10,20,40,.5)}
+.ws .igfeed .dots{gap:5px}
+.ws .igfeed .dots i{width:6px;height:6px}
+.ws .igcap{margin:0;width:100%;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ws .igpost[data-state=confirm] .igcap,.ws .igpost[data-state=sending] .igcap{display:none}
+.ws .igpost[data-state=off] .igshot{opacity:.55}
+.ws .igdone{position:absolute;right:-9px;top:-9px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;box-shadow:0 0 0 3px #f2f5f9,0 6px 14px -6px rgba(10,40,20,.5);animation:igDone .42s var(--ease) both}
+.ws .igdone .ico{width:16px;height:16px}
+@keyframes igDone{from{opacity:0;transform:scale(.5)}}
+.ws .igact{min-width:0}
+.ws .igpost h2{font-size:20px;line-height:1.35;letter-spacing:-.025em;margin:0 0 6px}
+.ws .igact .sub{margin:0;font-size:15px}
+.ws .igact>.btn.primary{margin-top:14px}
+.ws .igact>.btn.primary+.sub{margin-top:10px;font-size:14px}
+.ws .igpost .warnline{margin:6px 0 4px}
+.ws .igconfirm{margin-top:4px}
+.ws .igconfirm p{margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.ws .igconfirm p b{color:var(--ink)}
+.ws .igconfirm pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:#f2f5f9;border-radius:10px;padding:12px 14px;margin:0 0 16px}
+.ws .igbtns{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+@media (max-width:600px){.ws .igpost{grid-template-columns:1fr;gap:18px;padding:14px 16px 20px;margin-top:36px}.ws .igbtns .btn{flex:1}}
 .wtoast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:80}
 .wtoast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -247,11 +263,11 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){.ws *,.ws *::before,.ws *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* 카드 생성 대기: 캐릭터와 글자가 써지는 작은 카드 (팝업 안, 뒤의 흐린 틀은 그대로) */
-.gen-preview{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:0 0 18px}
-.gen-preview .mascot{width:72px;height:88px}
-.gen-card{position:relative;width:150px;height:188px;border-radius:8px;background:#172c49;color:#fff;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 28px -14px rgba(10,20,40,.55);overflow:hidden}
-.gen-badge{width:fit-content;background:#0866d9;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px}
-.gen-card b{min-height:3.9em;font-size:16px;line-height:1.3;font-weight:800;letter-spacing:-.04em;word-break:keep-all}
+.gen-preview{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:0}
+.gen-preview .mascot{width:72px;height:89px;margin-bottom:-2px}
+.gen-card{position:relative;width:136px;height:170px;margin-bottom:0;border-radius:8px;background:#172c49;color:#fff;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 28px -14px rgba(10,20,40,.55);overflow:hidden}
+.gen-badge{width:fit-content;background:#0866d9;font-size:10px;font-weight:700;padding:3px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
+.gen-card b{min-height:3.9em;font-size:15px;line-height:1.3;font-weight:800;letter-spacing:-.04em;word-break:keep-all}
 .gen-card b.typing::after{content:'|';margin-left:1px;animation:genBlink .8s infinite}
 @keyframes genBlink{50%{opacity:0}}
 .gen-card i{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18)}
