@@ -265,7 +265,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             짧은 문장도 <strong>정확하게</strong>,<br />
             <strong>카드뉴스</strong>로 완벽하게!
           </h1>
-          <p className="lead">글을 붙여넣기만 하면 카드뉴스가 완성돼요. 카드마다 근거가 된 원문 문장이 함께 붙고, 원문과 달라진 곳은 CardSync가 먼저 찾아 알려 드려요.</p>
+          <p className="lead">글을 붙여넣기만 하면 카드뉴스가 완성돼요. 카드마다 근거가 된 원문 문장이 함께 붙고, 원문과 달라진 곳은 CardSync가 먼저 찾아 알려 드려요. 오늘의 소재에서 글을 고르고, 완성한 카드를 인스타그램에 바로 올릴 수도 있어요.</p>
           <div className="cta">
             <button className="btn primary shine" onClick={onStart}>
               원문 붙여넣고 시작하기
@@ -551,11 +551,11 @@ export default function Landing({ onStart }: { onStart: () => void }) {
           </li>
           <li>
             <b>글 붙여넣고 이야기 고르기</b>
-            <span>보도자료나 공지문 본문을 넣고 카드에 담을 이야기를 골라요.</span>
+            <span>보도자료나 공지문을 붙여 넣거나 오늘의 소재에서 가져와, 카드에 담을 이야기를 골라요.</span>
           </li>
           <li>
-            <b>원문과 맞춰 보고 저장</b>
-            <span>원문과 다른 곳이 없는지 확인한 카드를 이미지로 받아요.</span>
+            <b>원문과 맞춰 보고 저장·게시</b>
+            <span>원문과 다른 곳이 없는지 확인한 카드를 이미지로 받거나 인스타그램에 바로 올려요.</span>
           </li>
         </ol>
         <div className="cta2">
