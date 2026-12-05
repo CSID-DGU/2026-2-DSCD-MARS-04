@@ -22,6 +22,8 @@ const problemRow = () => [...document.querySelectorAll('.crow')].find((r) => r.q
 
 const GUIDE: Step[] = [
   { v: 0, el: () => $('.xnav [aria-label="오늘의 소재"]'), t: '오늘의 소재에는 보도자료와 공지문이 하루 두 번 자동으로 모여요. 눌러 보세요.' },
+  { v: 0, el: () => $('#srcAdd'), t: '자주 보는 기관 사이트를 내 출처로 등록하면 그곳 새 글도 함께 모아 줘요.', fake: true },
+  { v: 0, el: () => $('.stog'), t: '출처마다 스위치로 내 목록에 보일지, 계속 모을지 정할 수 있어요.', fake: true },
   // 목록을 불러오는 동안 대상이 없으면 이 단계를 건너뛰므로 '불러오는 중' 문구를 대신 가리킨다
   { v: 0, el: () => btn('이 글로 만들기') ?? $('main .empty'), t: '마음에 드는 글을 고르면 원문이 채워진 채로 시작해요. 눌러 보세요.' },
   { v: 0, el: () => $('#analyze'), t: '원문은 직접 붙여 넣거나 주소로 넣어도 돼요. 준비됐으면 이 버튼을 눌러 다음으로 가요.' },
@@ -42,9 +44,13 @@ const GUIDE: Step[] = [
   { v: 4, el: () => $('[aria-label="다음 카드"]'), t: '버튼을 누르거나 카드를 밀어서 넘겨 볼 수 있어요.' },
   { v: 4, el: () => $('.pv-src'), t: '이 카드가 원문 어느 문장에서 왔는지 바로 볼 수 있어요.' },
   { v: 4, el: () => btn('저장·게시하러 가기'), t: '마음에 들면 저장하거나 게시하러 가요.', allow: '.sheet' },
+  { v: 5, el: () => $('.thumbs button'), t: '카드를 한 장만 받으려면 펼쳐진 카드를 눌러요.', fake: true },
   { v: 5, el: () => $('.save button.primary'), t: '카드를 이미지로 한 번에 받을 수 있어요. 안내 중에는 눌러도 파일이 받아지지 않아요.', fake: true },
+  { v: 5, el: () => $('.dl button:not(.primary)'), t: '카드마다 어떤 원문 문장에서 왔는지 정리한 출처 기록도 받을 수 있어요.', fake: true },
   // 계정 미연결·장수 초과로 버튼이 없으면 영역 전체를 가리킨다
   { v: 5, el: () => btn('인스타그램에 올리기') ?? $('.igpost'), t: '인스타그램에 출처 캡션과 함께 바로 올릴 수도 있어요. 안내 중에는 눌러도 올라가지 않아요.', fake: true },
+  { v: 5, el: () => $('.avatar-btn'), t: '만든 카드뉴스는 프로필 메뉴에 모여요. 눌러 보세요.' },
+  { v: 5, el: () => [...document.querySelectorAll('.pmenu button')].find((b) => b.textContent?.includes('내 카드뉴스')), t: '내 카드뉴스에서 만든 카드뉴스와 고친 기록을 다시 볼 수 있어요.', fake: true },
 ]
 const TOTAL = GUIDE.filter((s) => !s.wait).length
 const SEEN = 'cardsync-guide'
