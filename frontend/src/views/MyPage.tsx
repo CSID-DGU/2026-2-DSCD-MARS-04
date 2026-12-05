@@ -47,6 +47,11 @@ function Row({ d, onOpen }: { d: MyDocument; onOpen: () => void }) {
       </button>
       {on ? (
         <div className="rdetail" id={id}>
+          {d.remaining.length || d.unchecked ? null : (
+            <button className="btn small ropen" onClick={onOpen}>
+              카드 열어 고치기
+            </button>
+          )}
           {d.remaining.length || d.unchecked ? (
             <div className="rleft">
               {d.remaining.length ? (
