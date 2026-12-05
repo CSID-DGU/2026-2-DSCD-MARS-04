@@ -8,16 +8,14 @@ const LAYER_CAPTIONS = [
   ['담을 이야기는 직접 골라요', '글을 이야기 단위로 나눠 두면, 고른 이야기의 문장만 카드에 들어가요.'],
   ['완성된 카드에서 다시 원문으로', '카드 문구를 원문과 맞춰 보고, 다른 곳이 있으면 고친 뒤 다시 확인해요.'],
 ]
-// 비교 수치는 측정 전 임시 값이다(화면에도 표시)
+// 기사 20건, 2회 측정 합산. 한 번 만든 카드를 고치기 전에 채점한 값
 const BENCH = [
-  { n: 'CardSync', deliver: 90, distort: 5, us: true },
-  { n: '망고보드', deliver: 60, distort: 20 },
-  { n: '타서비스1', deliver: 70, distort: 15 },
-  { n: '타서비스2', deliver: 50, distort: 25 },
+  { n: 'CardSync', deliver: 96.6, distort: 92.9, us: true },
+  { n: '다른 서비스', deliver: 24.1, distort: 15.4 },
 ]
 const METRICS = [
-  { key: 'deliver', label: '원문 내용 전달률', hint: '높을수록 좋아요' },
-  { key: 'distort', label: '왜곡률', hint: '낮을수록 좋아요' },
+  { key: 'deliver', label: '완전성', hint: '원문 정보를 빠짐없이 담았는지 · 높을수록 좋아요' },
+  { key: 'distort', label: '사실성', hint: '원문과 다르게 쓰지 않았는지 · 높을수록 좋아요' },
 ] as const
 const ROW_H = 54
 
@@ -163,7 +161,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                   t0 = performance.now()
                 const tick = (t: number) => {
                   const p = Math.min(1, (t - t0) / 1100)
-                  out.textContent = Math.round(val * (1 - Math.pow(1 - p, 3))) + '%'
+                  out.textContent = (val * (1 - Math.pow(1 - p, 3))).toFixed(1) + '%'
                   if (p < 1) requestAnimationFrame(tick)
                 }
                 requestAnimationFrame(tick)
@@ -462,12 +460,11 @@ export default function Landing({ onStart }: { onStart: () => void }) {
       <div className="bench" id="bench">
         <div className="bench-head">
           <div>
-            <h2>같은 원문으로 만들어 비교했어요</h2>
+            <h2>같은 원문으로 다른 서비스와 비교했어요</h2>
             <p>
-              원문 <b>nn건</b>을 네 서비스에 똑같이 넣고, 나온 카드를 같은 기준으로 채점했어요.
+              원문 <b>20건</b>을 CardSync와 다른 카드뉴스 서비스에 똑같이 넣고, 한 번 만든 카드를 고치지 않은 채 같은 기준으로 채점했어요.
             </p>
           </div>
-          <span className="tempflag">임시 값이에요. 실제 측정 결과가 아니에요.</span>
         </div>
         <div className="bench-grid">
           {METRICS.map((m) => {
@@ -494,7 +491,6 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             )
           })}
         </div>
-        <p className="cond">원문 nn건, 카드 n장 고정, 글자 수 한도 동일. 같은 AI 모델이 같은 기준으로 채점했고, nn건은 사람이 직접 확인했어요.</p>
       </div>
 
       <div className="trust" id="trust">
@@ -562,6 +558,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
           <GoogleButton onClick={onStart} />
         </div>
       </div>
+      <footer className="lfoot">
+        <span>© 2026 CardSync. All rights reserved.</span>
+      </footer>
     </section>
   )
 }

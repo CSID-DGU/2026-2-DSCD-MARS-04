@@ -161,7 +161,6 @@ html.lg #landing .chip-glass{background:rgba(255,255,255,.66);-webkit-backdrop-f
 #landing .rank1{position:absolute;right:-6px;top:-9px;font-size:11px;font-weight:800;color:#fff;padding:2px 8px;border-radius:20px;background:linear-gradient(100deg,var(--accent) 30%,#8cc0ff 50%,var(--accent) 70%);background-size:220% 100%;animation:badgeShine 2.6s linear infinite;opacity:0;transform:scale(.4);transition:opacity .3s,transform .45s cubic-bezier(.2,1.6,.4,1)}
 #landing .row.us.done .rank1{opacity:1;transform:none}
 @keyframes badgeShine{from{background-position:120% 0}to{background-position:-120% 0}}
-#landing .cond{font-size:13px;color:var(--muted);margin-top:14px}
 
 #landing .rv{transform:translateY(14px);transition:transform .9s var(--ease)}
 #landing .rv.in{transform:none}
@@ -219,6 +218,7 @@ html.lg #landing .chip-glass{background:rgba(255,255,255,.66);-webkit-backdrop-f
 @keyframes tagIn{from{transform:translateY(10px) scale(.96)}}
 
 /* 시작 */
+#landing .lfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:40px;padding:22px 0 8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 #landing .start{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;margin-top:56px;padding:56px 40px 48px;box-shadow:0 30px 60px -30px rgba(20,30,90,.55)}
 #landing .start h2{text-align:center}
 #landing .start .sec-p{text-align:center;margin:6px auto 30px;color:#4a5566}
