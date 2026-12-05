@@ -237,7 +237,7 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .ws .igdone .ico{width:16px;height:16px}
 @keyframes igDone{from{opacity:0;transform:scale(.5)}}
 .ws .igact{min-width:0}
-.ws .igpost h2{font-size:20px;line-height:1.35;letter-spacing:-.025em;margin:0 0 6px}
+.ws .igpost h2{font-size:20px;line-height:1.35;letter-spacing:-.025em;margin:0 0 6px;display:flex;align-items:center;gap:9px}.ws .igpost .igmark{width:22px;height:22px;flex:none;color:var(--ink)}.ws .igpost .igoff{display:flex;align-items:center;gap:7px}.ws .igpost .igoff .ico{width:16px;height:16px;flex:none;color:var(--muted)}.ws .igsend:disabled .ico{animation:igfly .7s var(--ease) both}@keyframes igfly{0%{transform:none;opacity:1}60%{transform:translate(14px,-12px) rotate(-8deg);opacity:0}61%{transform:translate(-8px,6px);opacity:0}100%{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.ws .igsend:disabled .ico,.ws .collect .live .sig{animation:none}}
 .ws .igact .sub{margin:0;font-size:15px}
 .ws .igact>.btn.primary{margin-top:14px}
 .ws .igact>.btn.primary+.sub{margin-top:10px;font-size:14px}
@@ -351,7 +351,7 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .rrow b{display:block;font-size:15px;font-weight:700;line-height:1.5;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
 .rrow small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rrow .chev{width:14px;height:14px;color:var(--muted);transition:transform .2s var(--ease)}
-.rrow[aria-expanded=true] .chev{transform:rotate(90deg)}
+.rrow[aria-expanded=true] .chev{transform:rotate(180deg)}
 .rdetail{border-top:1px solid var(--line);padding:16px 18px 18px;display:grid;gap:16px;animation:rdIn .2s var(--ease)}
 @keyframes rdIn{from{opacity:0;transform:translateY(-3px)}}
 .rdetail ul,.rdetail ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}

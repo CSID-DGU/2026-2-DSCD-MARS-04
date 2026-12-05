@@ -122,7 +122,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
     <div className="view">
       <Head title="오늘의 소재" lead="보도자료·공지문을 하루 두 번 자동으로 모아 둬요. 마음에 드는 글을 고르면 원문이 들어간 채로 카드 만들기가 시작돼요." />
       <div className="collect">
-        <span className={last ? 'live' : undefined}>{!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
+        <span className={last ? 'live' : undefined}>
+          {last ? <Icon name="signal" className="ico sig" /> : null}
+          {!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
         <span>
           · 다음 {nextCollectLabel()} 무렵 · 출처 <b>{collecting}</b>곳
         </span>
@@ -178,7 +180,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
         <div className="srcbox">
           {feeds.builtin.length ? (
             <div className="srcs">
-              <span className="lb">수집 중인 출처</span>
+              <span className="lb">
+                <Icon name="rss" />수집 중인 출처
+              </span>
               {feeds.builtin.map((c) => (
                 <div key={c.name} className="sitem">
                   <span className="sname">
@@ -194,7 +198,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
           ) : null}
           {feeds.mine.length ? (
             <div className="srcs">
-              <span className="lb">내 출처</span>
+              <span className="lb">
+                <Icon name="rss" />내 출처
+              </span>
               {feeds.mine.map((f) => (
                 <div key={f.id} className="sitem">
                   <span className="sname">

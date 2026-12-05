@@ -57,10 +57,10 @@ export default function ProfileMenu({ user, onMe, onLogout }: { user: Profile; o
             <small>{user.email}</small>
           </div>
           <button role="menuitem" onClick={pick(onMe)}>
-            <Icon name="doc" />내 카드뉴스
+            <Icon name="layers" />내 카드뉴스
           </button>
           <button role="menuitem" onClick={pick(onLogout)}>
-            <Icon name="x" />
+            <Icon name="logout" />
             로그아웃
           </button>
         </div>
