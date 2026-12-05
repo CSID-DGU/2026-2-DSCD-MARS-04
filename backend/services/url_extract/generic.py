@@ -116,7 +116,7 @@ def fetch(url: str, client: httpx.Client | None = None) -> tuple[str, bytes]:
         raise ExtractError("페이지가 너무 여러 번 이동해서 가져오지 않았어요.", 502)
     except httpx.TimeoutException as error:
         raise ExtractError(
-            "응답이 늦어 가져오지 못했어요. 잠시 뒤 다시 시도해 주세요.", 502
+            "이 사이트가 응답하지 않아 가져오지 못했어요. 본문을 직접 붙여 넣어 주세요.", 502
         ) from error
     except httpx.HTTPError as error:
         raise ExtractError("사이트에 연결하지 못했어요.", 502) from error

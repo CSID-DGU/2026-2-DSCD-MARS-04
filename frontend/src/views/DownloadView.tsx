@@ -3,11 +3,12 @@ import CardFrame from '../components/card/CardFrame'
 import { sourceLabel } from '../components/card/util'
 import Bar from '../components/common/Bar'
 import Icon from '../components/common/Icon'
+import { LoadPanel, WAIT } from '../components/common/Loading'
 import type { Workflow } from '../hooks/useWorkflow'
 import { blobToDataUrl, cardToPngBlob, saveBlob } from '../lib/export'
 
-// 인스타그램 캐러셀은 문서상 20장까지지만 서버와 같게 10장으로 제한한다
-const IG_MAX = 10
+// 서버와 같은 인스타그램 캐러셀 한도
+const IG_MAX = 20
 
 export default function DownloadView({ wf }: { wf: Workflow }) {
   const n = wf.cards.length
@@ -19,11 +20,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
   const mid = (n - 1) / 2
   const src = wf.document!.source
   const caption = [src.title ?? wf.cards[0]?.title ?? '', `출처: ${sourceName}${src.source_url ? `\n${src.source_url}` : ''}`].filter(Boolean).join('\n\n')
-  const blocked = un
-    ? `${un}장은 아직 원문과 다르거나 맞춰 보지 않았어요. 원문과 맞춰 보기를 마치면 올릴 수 있어요.`
-    : n > IG_MAX
-      ? `인스타그램에는 카드 ${IG_MAX}장까지 올릴 수 있어요.`
-      : ''
+  const blocked = n > IG_MAX ? `인스타그램에는 카드 ${IG_MAX}장까지 올릴 수 있어요.` : ''
   const [ig, setIg] = useState<'loading' | 'off' | 'ready' | 'confirm' | 'sending' | 'done'>('loading')
   const [igMsg, setIgMsg] = useState('')
 
@@ -192,6 +189,7 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
           <Icon name="plus" />새 글로 만들기
         </button>
       </Bar>
+      {ig === 'sending' ? <LoadPanel {...WAIT.publish} /> : null}
     </div>
   )
 }
