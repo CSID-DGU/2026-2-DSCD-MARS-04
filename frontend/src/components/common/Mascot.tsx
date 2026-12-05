@@ -46,7 +46,7 @@ export default function Mascot({ state, className = 'mascot' }: { state: MascotS
           <path d="M8 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
           <path d="M90 14 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" />
         </g>
-        <text className="m-q" x="80" y="40" fontSize="28" fontWeight="800" fill="#d08a1b" stroke="none" fontFamily="Pretendard,sans-serif">
+        <text className="m-q" x="80" y="40" fontSize="28" fontWeight="800" fill="#d08a1b" stroke="none" fontFamily="'Pretendard Variable',Pretendard,sans-serif">
           ?
         </text>
       </g>
