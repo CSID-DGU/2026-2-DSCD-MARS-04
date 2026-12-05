@@ -1,7 +1,7 @@
 <div align="center">
   
 
-# <img src="frontend/public/logo.svg" alt="CardSync 로고" height="40" align="absmiddle" /> CardSync | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
+# <picture><source media="(prefers-color-scheme: dark)" srcset="frontend/public/wordmark-dark.svg" /><img src="frontend/public/wordmark.svg" alt="CardSync" height="36" align="absmiddle" /></picture> | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
 ![Team MARS 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인](https://img.shields.io/badge/Team%20MARS-2026%EB%85%84%202%ED%95%99%EA%B8%B0%20%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%82%AC%EC%9D%B4%EC%96%B8%EC%8A%A4%20%EC%BA%A1%EC%8A%A4%ED%86%A4%EB%94%94%EC%9E%90%EC%9D%B8-326CE5?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD4nAbcThz+xhH5qBL+7g72bgv/AAD9xhn9xiDcVC/6mQ/hcF/tol35oRfeUir21aOYAAAAEHRSTlMA+ff3EQ8KAaBhZaMVEGufOsqZxgAAAahJREFUeNpV0DFoE1EAgOH/vby7w9TAvZqCWJXykAiFYso5NBAwQrEoEg7s5nKk1FFuKU5VUCi04NRBdCgd6qRDBRE3DzWoCBIQRFI5rpPaLiGR1qR6cchSv/mffhg46oSA5aMAmD5Zi98BB5uIQbAwcf9rF2XNuBJwWL5O52dIeaXYAid0cl6pbcZtdcQ7b0m6D7pzfq8IvfJKLPqysvvJT4hbSPVhDYV0C1v7APwqX4E+8jk3X7XcMViqJwlCyCydJiRwopoiZ3yGtM47q9qcs7xjugQS+FuK4KCanqbjIC8D34BMkiR676Ej/0TQ34SPKQLuRvJFGfZ2vJejCS7kAH9L6zxs62FpehFg557p/GwwpI15Cgisi3Xb2rEt59Tta5dSuAGxKWDf6UUACNT3gsg/WqpP+JCZeyKqb4CRJqvrg3dCA2SiW+9TAM6I7SJkJ7/QH4YYuYjSerRCDfP4xz3Pm7JEsPvZvK1tHEc1c1cv/G5g01ABQduY+QAsYF75wGtjxhZmpysAIWBnjSk4HBK0zXoAg2MA+w3OuocLOzvO/0JCAP4BpVh8t5NRR70AAAAASUVORK5CYII=)
 [![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
@@ -20,7 +20,7 @@
 ![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000?logo=vercel&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 
-<img src="docs/images/readme/00-cover.jpg" alt="CardSync 표지: 원문 검증 AI 기반 카드뉴스 제작 서비스" width="100%" />
+<img src="docs/images/readme/00-cover.jpg" alt="CardSync 표지: 원문 근거 기반 카드뉴스 생성·검수 자동화 서비스" width="100%" />
 
 </div>
 
@@ -237,7 +237,6 @@ VITE_API_MODE=mock npm run dev
 │   ├── correction/      # 수정 정책
 │   └── evaluation/      # 판정 프롬프트 비교(ablation), 변형 테스트(metamorphic)
 ├── data_pipeline/       # 문장 분리, 정보 추출, 공통 스키마
-├── renderer/            # 카드 렌더링 템플릿, 내보내기
 ├── data/                # 레이아웃 정의, 샘플, 실험 결과
 ├── experiments/         # promptfoo 판정 회귀 테스트, 분석 스크립트
 ├── tests/               # pytest
@@ -275,10 +274,3 @@ VITE_API_MODE=mock npm run dev
 | [docs/api.md](docs/api.md) | API 명세 |
 | [docs/database.md](docs/database.md) | 테이블 설명, 저장 방식 |
 | [docs/contributing.md](docs/contributing.md) | 브랜치 전략, 커밋과 PR 규칙, CI |
-
-## 아이콘·글꼴 출처
-
-- 일부 아이콘(종이비행기, 신호, RSS, 꺾쇠, 카드 묶음, 로그아웃, 끊긴 링크, 인스타그램): [Uicons by Flaticon](https://www.flaticon.com/uicons)
-- 로고 글꼴: [페이퍼로지(Paperlogy)](https://noonnu.cc/font_page/1456), SIL 오픈폰트라이선스(OFL)
-- 본문 글꼴: [Pretendard](https://github.com/orioncactus/pretendard), SIL 오픈폰트라이선스(OFL)
-- 랜딩 원문 인용 글꼴: [고운바탕(Gowun Batang)](https://fonts.google.com/specimen/Gowun+Batang), SIL 오픈폰트라이선스(OFL)

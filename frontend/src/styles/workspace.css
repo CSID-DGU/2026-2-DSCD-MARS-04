@@ -360,6 +360,7 @@ main.ws{max-width:1200px;margin:0 auto;padding:36px 20px 120px;line-height:1.6}
 .rdetail li p{margin:4px 0 0;font-size:14px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
 .rleft{display:grid;gap:12px;justify-items:start;background:var(--warnbg);border-radius:10px;padding:14px 16px}
 .rleft .note{margin:0;color:var(--warn)}
+.ropen{justify-self:start}
 .rfix li+li{border-top:1px solid #edf0f4;padding-top:12px}
 .rdetail .rfix p{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
 .rdetail .rfix p+p{margin-top:2px}

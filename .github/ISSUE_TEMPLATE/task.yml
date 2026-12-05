@@ -23,7 +23,6 @@ body:
         - backend
         - data_pipeline
         - ai
-        - renderer
         - 기타
     validations:
       required: true
