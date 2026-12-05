@@ -40,7 +40,7 @@
 
 서비스는 **React** 프론트엔드와 **FastAPI** 백엔드로 구성했으며, 백엔드는 **AWS EC2**에 **Docker**로, 프론트엔드는 **Vercel**에 배포했습니다.
 
-<img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장" width="100%" />
+<img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 오늘의 소재, 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장, 인스타그램 게시" width="100%" />
 
 ---
 
