@@ -12,6 +12,15 @@ const TIMES: [CheckTime, string][] = [
   ['pm', '매일 18:00 무렵'],
 ]
 
+function Switch({ on, label, name, onToggle }: { on: boolean; label: string; name: string; onToggle: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={`${name} ${label}`} className="stog" onClick={onToggle}>
+      <span className="trk" aria-hidden="true" />
+      {label}
+    </button>
+  )
+}
+
 export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf: Workflow; keyword: string | null; setKeyword: (k: string | null) => void; onBack: () => void }) {
   const [type, setType] = useState<SourceType | null>(null)
   const [list, setList] = useState<MaterialList | null>(null)
@@ -113,7 +122,9 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
     <div className="view">
       <Head title="오늘의 소재" lead="보도자료·공지문을 하루 두 번 자동으로 모아 둬요. 마음에 드는 글을 고르면 원문이 들어간 채로 카드 만들기가 시작돼요." />
       <div className="collect">
-        <span className={last ? 'live' : undefined}>{!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
+        <span className={last ? 'live' : undefined}>
+          {last ? <Icon name="signal" className="ico sig" /> : null}
+          {!list ? '수집 기록을 확인하는 중…' : last ? `마지막 수집 ${collectedLabel(last)}` : '아직 수집 전이에요'}</span>
         <span>
           · 다음 {nextCollectLabel()} 무렵 · 출처 <b>{collecting}</b>곳
         </span>
@@ -165,52 +176,67 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
       <p className="sferr" role="alert" hidden={!actErr}>
         {actErr}
       </p>
-      {feeds?.builtin.length ? (
-        <div className="srcs">
-          <span className="lb">수집 중인 출처</span>
-          {feeds.builtin.map((c) => (
-            <span key={c.name} className="sitem">
-              <b>{c.name}</b> {c.kind} · <em className={c.hidden ? 'off' : undefined}>{c.hidden ? '숨김' : '켜짐'}</em>{' '}
-              <button aria-label={`${c.name} ${c.hidden ? '다시 보이기' : '내 목록에서 숨기기'}`} onClick={() => hideSource(c.name, !c.hidden)}>
-                {c.hidden ? '다시 보이기' : '숨기기'}
-              </button>
-            </span>
-          ))}
-        </div>
-      ) : null}
-      {feeds?.mine.length ? (
-        <div className="srcs">
-          <span className="lb">내 출처</span>
-          {feeds.mine.map((f) => (
-            <span key={f.id} className="sitem">
-              <b>{f.name}</b> {f.kind} · <em className={f.enabled ? undefined : 'off'}>{f.enabled ? '켜짐' : '꺼짐'}</em>{' '}
-              {confirmDel === f.id ? (
-                <span role="group" aria-label={`${f.name} 지우기 확인`}>
-                  정말 지울까요?{' '}
-                  <button className="del" onClick={() => deleteFeed(f)}>
-                    지우기
-                  </button>{' '}
-                  <button onClick={() => setConfirmDel(null)}>취소</button>
-                </span>
-              ) : (
-                <>
-                  <select aria-label={`${f.name} 확인 시각`} value={f.check_time} onChange={(e) => updateFeed(f, { check_time: e.target.value as CheckTime }, `'${f.name}' 확인 시각을 바꿨어요.`)}>
-                    {TIMES.map(([v, t]) => (
-                      <option key={v} value={v}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>{' '}
-                  <button aria-label={`${f.name} ${f.enabled ? '끄기' : '켜기'}`} onClick={() => updateFeed(f, { enabled: !f.enabled }, f.enabled ? `'${f.name}' 수집을 껐어요.` : `'${f.name}' 수집을 켰어요.`)}>
-                    {f.enabled ? '끄기' : '켜기'}
-                  </button>{' '}
-                  <button aria-label={`${f.name} 지우기`} onClick={() => setConfirmDel(f.id)}>
-                    지우기
-                  </button>
-                </>
-              )}
-            </span>
-          ))}
+      {feeds?.builtin.length || feeds?.mine.length ? (
+        <div className="srcbox">
+          {feeds.builtin.length ? (
+            <div className="srcs">
+              <span className="lb">
+                <Icon name="rss" />수집 중인 출처
+              </span>
+              {feeds.builtin.map((c) => (
+                <div key={c.name} className="sitem">
+                  <span className="sname">
+                    <b>{c.name}</b> {c.kind}
+                    <em className={c.hidden ? 'off' : undefined}>{c.hidden ? '숨김' : '켜짐'}</em>
+                  </span>
+                  <span className="sact">
+                    <Switch on={!c.hidden} label="내 목록에 보이기" name={c.name} onToggle={() => hideSource(c.name, !c.hidden)} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {feeds.mine.length ? (
+            <div className="srcs">
+              <span className="lb">
+                <Icon name="rss" />내 출처
+              </span>
+              {feeds.mine.map((f) => (
+                <div key={f.id} className="sitem">
+                  <span className="sname">
+                    <b>{f.name}</b> {f.kind}
+                    <em className={f.enabled ? undefined : 'off'}>{f.enabled ? '켜짐' : '꺼짐'}</em>
+                  </span>
+                  {confirmDel === f.id ? (
+                    <span className="sact confirm" role="group" aria-label={`${f.name} 지우기 확인`}>
+                      정말 지울까요?
+                      <button className="sbtn danger" onClick={() => deleteFeed(f)}>
+                        지우기
+                      </button>
+                      <button className="sbtn" onClick={() => setConfirmDel(null)}>
+                        취소
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="sact">
+                      <select aria-label={`${f.name} 확인 시각`} value={f.check_time} onChange={(e) => updateFeed(f, { check_time: e.target.value as CheckTime }, `'${f.name}' 확인 시각을 바꿨어요.`)}>
+                        {TIMES.map(([v, t]) => (
+                          <option key={v} value={v}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                      <Switch on={f.enabled} label="수집" name={f.name} onToggle={() => updateFeed(f, { enabled: !f.enabled }, f.enabled ? `'${f.name}' 수집을 껐어요.` : `'${f.name}' 수집을 켰어요.`)} />
+                      <button className="sbtn del" aria-label={`${f.name} 지우기`} onClick={() => setConfirmDel(f.id)}>
+                        <Icon name="x" />
+                        지우기
+                      </button>
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
       <div className="chips">
@@ -221,7 +247,7 @@ export default function MaterialsView({ wf, keyword, setKeyword, onBack }: { wf:
         ))}
         {keyword ? (
           <button className="chip on" onClick={() => pickType(null)}>
-            #{keyword} ✕
+            #{keyword} <Icon name="x" />
           </button>
         ) : null}
       </div>

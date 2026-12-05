@@ -25,8 +25,8 @@ function normalizeCard(c: Card & { check?: (Card['check'] & { problems?: { quote
     check.summary ??
     (check.verdict === 'ok'
       ? completeness.length
-        ? '문구는 요약과 맞지만 필수 정보 반영을 확인해 주세요.'
-        : '카드 문구가 근거 요약으로 뒷받침돼요.'
+        ? '문구는 요약과 맞지만 꼭 들어가야 할 정보가 빠지지 않았는지 확인해 주세요.'
+        : '카드 문구가 근거 요약과 맞아요.'
       : `요약과 다른 부분이 ${issues.length}곳 있어요.`)
   const repair = check.repair_fields ? { fields: check.repair_fields, check: { ...check, issues, summary } } : null
   return { ...c, check: { ...check, issues, completeness, summary }, repair }

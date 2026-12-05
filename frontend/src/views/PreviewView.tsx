@@ -144,7 +144,7 @@ export default function PreviewView({ wf }: { wf: Workflow }) {
         </button>
         <button className="btn primary" onClick={() => wf.go(5)}>
           <Icon name="download" />
-          저장하러 가기
+          저장·게시하러 가기
           <Icon name="right" />
         </button>
       </Bar>

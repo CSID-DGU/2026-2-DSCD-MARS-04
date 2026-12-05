@@ -7,11 +7,12 @@ const PAUSE = 18
 /** 카드 생성 대기 중: 고른 이야기 제목을 작은 카드에 한 글자씩 써 보인다(실제 카드 문구는 생성이 끝나야 나온다) */
 export default function GenPreview({ topics }: { topics: string[] }) {
   const [tick, setTick] = useState(0)
+  const [still] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (still) return
     const t = setInterval(() => setTick((x) => x + 1), TYPE_MS)
     return () => clearInterval(t)
-  }, [])
+  }, [still])
 
   // 이야기마다 (글자 수 + 쉬는 시간)만큼 틱을 쓴다
   const spans = topics.map((t) => t.length + PAUSE)
@@ -19,8 +20,9 @@ export default function GenPreview({ topics }: { topics: string[] }) {
   let k = 0
   while (rest >= spans[k]) rest -= spans[k++]
   const full = topics[k]
-  const typed = full.slice(0, rest)
-  const done = rest >= full.length
+  // 움직임을 줄인 환경에서는 빈 카드 대신 첫 제목을 다 쓴 상태로 멈춰 둔다
+  const typed = still ? full : full.slice(0, rest)
+  const done = still || rest >= full.length
 
   return (
     <div className="gen-preview" aria-hidden="true">

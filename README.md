@@ -40,7 +40,7 @@
 
 서비스는 **React** 프론트엔드와 **FastAPI** 백엔드로 구성했으며, 백엔드는 **AWS EC2**에 **Docker**로, 프론트엔드는 **Vercel**에 배포했습니다.
 
-<img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장" width="100%" />
+<img src="docs/images/readme/poster-a4.jpg" alt="CardSync 서비스 소개 포스터: 오늘의 소재, 원문 자동 정리, 카드뉴스 생성, 원문 대조 검증, 미리보기 및 저장, 인스타그램 게시" width="100%" />
 
 ---
 
@@ -275,3 +275,8 @@ VITE_API_MODE=mock npm run dev
 | [docs/api.md](docs/api.md) | API 명세 |
 | [docs/database.md](docs/database.md) | 테이블 설명, 저장 방식 |
 | [docs/contributing.md](docs/contributing.md) | 브랜치 전략, 커밋과 PR 규칙, CI |
+
+## 아이콘·글꼴 출처
+
+- 일부 아이콘(종이비행기, 신호, RSS, 꺾쇠, 카드 묶음, 로그아웃, 끊긴 링크, 인스타그램): [Uicons by Flaticon](https://www.flaticon.com/uicons)
+- 로고 글꼴: [페이퍼로지(Paperlogy)](https://noonnu.cc/font_page/1456), SIL 오픈폰트라이선스(OFL)
