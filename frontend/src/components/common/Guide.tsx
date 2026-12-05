@@ -19,8 +19,10 @@ const btn = (t: string, any = false) => [...document.querySelectorAll<HTMLButton
 const problemRow = () => [...document.querySelectorAll('.crow')].find((r) => r.querySelector('.wpill.warn, .wpill.bad'))
 
 const GUIDE: Step[] = [
-  { v: 0, el: () => $('.wsrcrow') ?? $('#text'), t: '보도자료나 공지문 원문을 붙여 넣거나 주소로 넣어요. 오늘의 소재에서 하루 두 번 모은 글을 골라도 돼요. 하나 눌러 보세요.' },
-  { v: 0, el: () => $('#analyze'), t: '원문이 준비됐으면 이 버튼을 눌러 다음으로 가요.' },
+  { v: 0, el: () => $('.xnav [aria-label="오늘의 소재"]'), t: '오늘의 소재에는 보도자료와 공지문이 하루 두 번 자동으로 모여요. 눌러 보세요.' },
+  // 목록을 불러오는 동안 대상이 없으면 이 단계를 건너뛰므로 '불러오는 중' 문구를 대신 가리킨다
+  { v: 0, el: () => btn('이 글로 만들기') ?? $('main .empty'), t: '마음에 드는 글을 고르면 원문이 채워진 채로 시작해요. 눌러 보세요.' },
+  { v: 0, el: () => $('#analyze'), t: '원문은 직접 붙여 넣거나 주소로 넣어도 돼요. 준비됐으면 이 버튼을 눌러 다음으로 가요.' },
   { v: 1, el: () => $('.g'), t: '원문을 이야기 단위로 묶었어요. 카드에 넣고 싶지 않은 이야기는 눌러서 뺄 수 있어요. 하나 눌러 보세요.' },
   { v: 1, el: () => btn('카드 만들기'), t: '뺀 이야기는 다시 누르면 돌아와요. 이제 카드를 만들어 볼까요?', allow: '.g' },
   { v: 1, busy: 'generation', wait: '카드를 만드는 중이에요. 다 만들어질 때까지 잠시 기다려 주세요.' },
