@@ -280,3 +280,5 @@ VITE_API_MODE=mock npm run dev
 
 - 일부 아이콘(종이비행기, 신호, RSS, 꺾쇠, 카드 묶음, 로그아웃, 끊긴 링크, 인스타그램): [Uicons by Flaticon](https://www.flaticon.com/uicons)
 - 로고 글꼴: [페이퍼로지(Paperlogy)](https://noonnu.cc/font_page/1456), SIL 오픈폰트라이선스(OFL)
+- 본문 글꼴: [Pretendard](https://github.com/orioncactus/pretendard), SIL 오픈폰트라이선스(OFL)
+- 랜딩 원문 인용 글꼴: [고운바탕(Gowun Batang)](https://fonts.google.com/specimen/Gowun+Batang), SIL 오픈폰트라이선스(OFL)
