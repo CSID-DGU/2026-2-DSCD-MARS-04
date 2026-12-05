@@ -8,7 +8,6 @@
 - [ ] backend
 - [ ] data_pipeline
 - [ ] ai
-- [ ] renderer
 - [ ] 기타 (설정, 문서 등)
 
 ## 변경 사항
