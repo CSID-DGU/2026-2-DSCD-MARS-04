@@ -138,3 +138,5 @@ body.xpage .wsteps{display:none}
 .ws .reco .btn{border-color:#fff;color:var(--ink)}
 @media (max-width:900px){.ws .xgrid{grid-template-columns:minmax(0,1fr)}.ws .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ws .kwrow{grid-template-columns:84px minmax(0,1fr) 54px}.ws .kpi b{font-size:24px}}
+body .app-header a.brand img.wordmark{width:auto;height:26px}
+@media (max-width:650px){body .app-header a.brand img.wordmark{height:22px}}

@@ -150,8 +150,7 @@ export default function App() {
               goLanding()
             }}
           >
-            <img src="/logo.svg" alt="" />
-            CardSync
+            <img className="wordmark" src="/wordmark.svg" alt="CardSync" />
           </a>
           {onLanding ? (
             <nav className="toplinks" aria-label="랜딩 바로가기">
