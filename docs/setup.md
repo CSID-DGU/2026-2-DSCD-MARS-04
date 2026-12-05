@@ -20,6 +20,11 @@ cp frontend/.env.example frontend/.env.local
 | `CARDSYNC_DEV_USER` | `.env` | 로컬에서 로그인 없이 사용할 사용자 이름. `DATABASE_URL`이 localhost일 때만 동작 |
 | `TEST_DATABASE_URL` | `.env` | 테스트 전용 DB. 테스트가 테이블을 비우므로 운영 DB를 넣지 않습니다. |
 | `DOMAIN`, `CARDSYNC_CORS_ORIGINS` | `.env` | 서버 배포용 도메인, 허용할 프론트엔드 주소 |
+| `SUPABASE_SERVICE_ROLE_KEY` | `.env` | 인스타그램 게시용 카드 이미지를 Supabase Storage에 올리는 서버 키. 서버에만 넣고 프론트엔드에는 넣지 않습니다. |
+| `INSTAGRAM_IMAGE_BUCKET` | `.env` | 인스타그램이 카드 이미지를 내려받을 Supabase Storage 공개 버킷 이름 |
+| `INSTAGRAM_ACCESS_TOKEN`, `INSTAGRAM_USER_ID` | `.env` | Instagram API 장기 사용자 토큰과 비즈니스 계정 ID. 하나라도 비면 게시 버튼이 "연결 전"으로 보입니다. |
+| `INSTAGRAM_GRAPH_VERSION` | `.env` | Graph API 버전. 비우면 `v27.0` |
+| `DATABASE_URL`, `KOREA_KR_API_KEY` | GitHub Actions 저장소 시크릿 | 정기 소재 수집(`.github/workflows/collect.yml`)이 쓰는 DB 주소와 정책브리핑 API 키 |
 | `VITE_API_BASE` | `frontend/.env.local` | 백엔드 주소. 비우면 `http://localhost:8000` |
 | `VITE_API_MODE` | `frontend/.env.local` | `mock`이면 백엔드 없이 샘플 데이터로 동작 |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | `frontend/.env.local` | Google 로그인. 비우면 로그인 없이 사용 |
