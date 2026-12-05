@@ -51,27 +51,29 @@ export function LoadPanel({ title, steps, expected, hint, mascot = 'look', top }
     <>
       <div className="busy-backdrop" aria-hidden="true" />
       <div className="busy busy-panel" role="status" aria-live="polite" aria-busy="true">
-        {top ?? (
-          <div className="gen-preview" aria-hidden="true">
-            <Mascot state={mascot} />
+        <div className="load-stage" aria-hidden="true">
+          {top ?? <Mascot state={mascot} />}
+        </div>
+        <div className="load-body">
+          <h2 className="load-title">{title}</h2>
+          <ol className="load-steps">
+            {steps.map((s, i) => (
+              <li key={s} className={i < k ? 'load-complete' : i === k ? 'now' : ''}>
+                {s}
+              </li>
+            ))}
+          </ol>
+          <div className="load-meter">
+            <div className="load-bar" aria-hidden="true">
+              <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
+            </div>
+            <p className="load-time">
+              {sec}초 지남 · 보통 {low}~{expected}초 걸려요
+              {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
+            </p>
+            {hint ? <p className="load-hint">{hint}</p> : null}
           </div>
-        )}
-        <h2 className="load-title">{title}</h2>
-        <div className="load-steps">
-          {steps.map((s, i) => (
-            <span key={s} className={i < k ? 'load-complete' : i === k ? 'now' : ''}>
-              {s}
-            </span>
-          ))}
         </div>
-        <div className="load-bar" aria-hidden="true">
-          <i style={{ width: `${(p * 100).toFixed(1)}%` }} />
-        </div>
-        <p className="load-time">
-          {sec}초 지남 · 보통 {low}~{expected}초 걸려요
-          {elapsed > expected ? ' · 조금 더 걸리고 있어요' : ''}
-        </p>
-        {hint ? <p className="load-hint">{hint}</p> : null}
       </div>
     </>
   )

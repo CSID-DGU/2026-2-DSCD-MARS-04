@@ -130,45 +130,67 @@ export default function DownloadView({ wf }: { wf: Workflow }) {
         </div>
         <p className="hint">카드를 하나만 받으려면 위에 펼쳐진 카드를 눌러 주세요.</p>
         {ig !== 'loading' ? (
-          <section className="igpost" aria-labelledby="ig-title">
-            <h2 id="ig-title">인스타그램에 올리기</h2>
-            {ig === 'off' ? (
-              <p className="sub">인스타그램 계정을 연결하면 바로 올릴 수 있어요.</p>
-            ) : ig === 'confirm' || ig === 'sending' ? (
-              <div className="igconfirm">
-                <p>
-                  카드 <b>{n}장</b>이 아래 캡션과 함께 올라가요. 올린 뒤에는 인스타그램에서 지워야 해요.
-                </p>
-                <pre>{caption}</pre>
-                <div className="igbtns">
-                  <button className="btn" disabled={ig === 'sending'} onClick={() => setIg('ready')}>
-                    취소
-                  </button>
-                  <button className="btn primary" disabled={ig === 'sending'} onClick={publish}>
-                    {ig === 'sending' ? '올리는 중…' : `카드 ${n}장 올리기`}
-                  </button>
+          <section className="igpost" data-state={ig} aria-labelledby="ig-title">
+            {wf.cards[0] ? (
+              <div className="igfeed" aria-hidden="true">
+                <div className="igshot">
+                  <CardFrame card={wf.cards[0]} index={0} total={n} width={124} />
+                  {ig === 'done' ? (
+                    <span className="igdone">
+                      <Icon name="check" />
+                    </span>
+                  ) : null}
                 </div>
-              </div>
-            ) : (
-              <>
-                {blocked ? (
-                  <span className="warnline">
-                    <Icon name="alert" />
-                    {blocked}
-                  </span>
+                {n > 1 ? (
+                  <div className="dots">
+                    {Array.from({ length: Math.min(n, 5) }, (_, i) => (
+                      <i key={i} className={i ? '' : 'on'} />
+                    ))}
+                  </div>
                 ) : null}
-                {ig === 'done' ? (
-                  <p className="sub">{igMsg}</p>
-                ) : (
-                  <>
-                    <button className="btn primary" disabled={Boolean(blocked)} onClick={() => setIg('confirm')}>
-                      인스타그램에 올리기
+                <p className="igcap">{caption}</p>
+              </div>
+            ) : null}
+            <div className="igact">
+              <h2 id="ig-title">인스타그램에 올리기</h2>
+              {ig === 'off' ? (
+                <p className="sub">인스타그램 계정을 연결하면 바로 올릴 수 있어요.</p>
+              ) : ig === 'confirm' || ig === 'sending' ? (
+                <div className="igconfirm">
+                  <p>
+                    카드 <b>{n}장</b>이 아래 캡션과 함께 올라가요. 올린 뒤에는 인스타그램에서 지워야 해요.
+                  </p>
+                  <pre>{caption}</pre>
+                  <div className="igbtns">
+                    <button className="btn" disabled={ig === 'sending'} onClick={() => setIg('ready')}>
+                      취소
                     </button>
-                    {igMsg ? <p className="sub">{igMsg}</p> : null}
-                  </>
-                )}
-              </>
-            )}
+                    <button className="btn primary" disabled={ig === 'sending'} onClick={publish}>
+                      {ig === 'sending' ? '올리는 중…' : `카드 ${n}장 올리기`}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {blocked ? (
+                    <span className="warnline">
+                      <Icon name="alert" />
+                      {blocked}
+                    </span>
+                  ) : null}
+                  {ig === 'done' ? (
+                    <p className="sub">{igMsg}</p>
+                  ) : (
+                    <>
+                      <button className="btn primary" disabled={Boolean(blocked)} onClick={() => setIg('confirm')}>
+                        인스타그램에 올리기
+                      </button>
+                      {igMsg ? <p className="sub">{igMsg}</p> : null}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </section>
         ) : null}
       </div>
