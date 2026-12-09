@@ -4,7 +4,7 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="frontend/public/wordmark-dark.svg" /><img src="frontend/public/wordmark.svg" alt="CardSync" height="36" align="absmiddle" /></picture> | 원문 근거 기반 카드뉴스 생성 및 검수 웹 서비스
 
 ![Team MARS 2026년 2학기 동국대학교 데이터사이언스 캡스톤디자인](https://img.shields.io/badge/Team%20MARS-2026%EB%85%84%202%ED%95%99%EA%B8%B0%20%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%82%AC%EC%9D%B4%EC%96%B8%EC%8A%A4%20%EC%BA%A1%EC%8A%A4%ED%86%A4%EB%94%94%EC%9E%90%EC%9D%B8-326CE5?style=for-the-badge&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUAAAD4nAbcThz+xhH5qBL+7g72bgv/AAD9xhn9xiDcVC/6mQ/hcF/tol35oRfeUir21aOYAAAAEHRSTlMA+ff3EQ8KAaBhZaMVEGufOsqZxgAAAahJREFUeNpV0DFoE1EAgOH/vby7w9TAvZqCWJXykAiFYso5NBAwQrEoEg7s5nKk1FFuKU5VUCi04NRBdCgd6qRDBRE3DzWoCBIQRFI5rpPaLiGR1qR6cchSv/mffhg46oSA5aMAmD5Zi98BB5uIQbAwcf9rF2XNuBJwWL5O52dIeaXYAid0cl6pbcZtdcQ7b0m6D7pzfq8IvfJKLPqysvvJT4hbSPVhDYV0C1v7APwqX4E+8jk3X7XcMViqJwlCyCydJiRwopoiZ3yGtM47q9qcs7xjugQS+FuK4KCanqbjIC8D34BMkiR676Ej/0TQ34SPKQLuRvJFGfZ2vJejCS7kAH9L6zxs62FpehFg557p/GwwpI15Cgisi3Xb2rEt59Tta5dSuAGxKWDf6UUACNT3gsg/WqpP+JCZeyKqb4CRJqvrg3dCA2SiW+9TAM6I7SJkJ7/QH4YYuYjSerRCDfP4xz3Pm7JEsPvZvK1tHEc1c1cv/G5g01ABQduY+QAsYF75wGtjxhZmpysAIWBnjSk4HBK0zXoAg2MA+w3OuocLOzvO/0JCAP4BpVh8t5NRR70AAAAASUVORK5CYII=)
-[![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/MXU3zDVu6kk)
+[![YouTube Demo Video](https://img.shields.io/badge/YouTube-Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=G3yt1NXMUQ0&t=3s)
 
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
